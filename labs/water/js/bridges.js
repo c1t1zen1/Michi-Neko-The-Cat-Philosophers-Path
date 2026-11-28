@@ -650,7 +650,7 @@ export function iris(P, x, y, z, s = 1) {
  */
 export function buildBridge(type, o) {
   const c = ctx(o);
-  (BUILDERS[type] || BUILDERS.sanjo)(c);
+  (Object.hasOwn(BUILDERS, type) ? BUILDERS[type] : BUILDERS.sanjo)(c);
   const group = c.P.build(o.mats);
   for (const e of c.extra) group.add(e);
   group.name = 'bridge-' + type;

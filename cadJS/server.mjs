@@ -299,7 +299,11 @@ function safePath(urlPath) {
       ? '/cadJS/index.html'
       : decoded;
   const absolute = normalize(resolve(REPO_ROOT, `.${requested}`));
-  return absolute === REPO_ROOT || absolute.startsWith(`${REPO_ROOT}${sep}`) ? absolute : null;
+  if (absolute !== REPO_ROOT && !absolute.startsWith(`${REPO_ROOT}${sep}`)) return null;
+  // Never serve dotfiles or dot-directories (.git, .env, .github, ...), even when HOST
+  // exposes this dev server on the LAN.
+  if (absolute.slice(REPO_ROOT.length).split(sep).some((part) => part.startsWith('.'))) return null;
+  return absolute;
 }
 
 const server = createServer(async (request, response) => {
