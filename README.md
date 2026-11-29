@@ -12,7 +12,7 @@
 
 [<img src="https://img.shields.io/badge/%E2%96%B6%20PLAY%20MICHI--NEKO-in%20your%20browser-2ea44f?style=for-the-badge&logo=googlechrome&logoColor=white&labelColor=1a1a1a" height="68" alt="Play Michi-Neko in your browser"/>](https://c1t1zen1.github.io/Michi-Neko-The-Cat-Philosophers-Path/)
 
-*Free · No download · No install · Desktop & Mobile · [Try the modular visuals preview](https://c1t1zen1.github.io/Michi-Neko-The-Cat-Philosophers-Path/?assets=modular)*
+*Free · No download · No install · Desktop & Mobile · [Try the Game Now](https://c1t1zen1.github.io/Michi-Neko-The-Cat-Philosophers-Path/?assets=modular)*
 
 <br/>
 
