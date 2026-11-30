@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {mergeTemplate} from './assets.js';
 import {M} from '../../labs/shared/painted.js';
 import {chochin,washiTexture} from '../../labs/shared/paperlantern.js';
-import {CAR_LENGTH,CAR_PITCH,FLOOR} from './route.js';
+import {CAR_LENGTH,CAR_PITCH,CAR_COUNT,FLOOR} from './route.js';
 const cube=new THREE.BoxGeometry(1,1,1);
 function put(g,geo,mat,p,s=[1,1,1]){const m=new THREE.Mesh(geo,mat);m.position.set(...p);m.scale.set(...s);g.add(m);return m;}
 const box=(g,m,p,s)=>put(g,cube,m,p,s);
@@ -29,10 +29,12 @@ function artwork(kind){
 export class TravellingRooms{
   constructor(train,kit,label){
     this.portals=[];this.groups=[];this.kit=kit;this.label=label;
-    this.mat={ivory:M.plain(0xe6e3d2,{rough:.76,brush:.025}),wood:M.wood({base:0x886744,dark:0x6b5038}),gold:M.bronze({color:0xb79a61,metal:.35}),sage:M.cloth({color:0x678b7f}),dark:M.plain(0x263d40),carpet:M.cloth({color:0x3c6264}),light:new THREE.MeshStandardMaterial({color:0xffedc9,emissive:0xffd49b,emissiveIntensity:.75}),glass:new THREE.MeshStandardMaterial({color:0xacc8c0,transparent:true,opacity:.13,depthWrite:false,roughness:.25}),map:artwork('map'),menu:artwork('menu'),print:artwork('print')};
+    this.mat={ivory:M.plain(0xe6e3d2,{rough:.76,brush:.025}),wood:M.wood({base:0x886744,dark:0x6b5038}),gold:M.bronze({color:0xb79a61,metal:.35}),sage:M.cloth({color:0x678b7f}),dark:M.plain(0x263d40),carpet:M.cloth({color:0x3c6264}),light:new THREE.MeshStandardMaterial({color:0xffedc9,emissive:0xffc46a,emissiveIntensity:1.4}),glass:new THREE.MeshStandardMaterial({color:0xacc8c0,transparent:true,opacity:.13,depthWrite:false,roughness:.25}),map:artwork('map'),menu:artwork('menu'),print:artwork('print')};
+    for(let i=0;i<CAR_COUNT;i++)if(i<6||i>9)this.simple(train,kit,i);
     for(let i=6;i<=9;i++)this.car(train,kit,i);
     for(let i=6;i<9;i++)this.gangway(train,i);
-    this.light=new THREE.PointLight(0xffe8c6,3.3,13,1.4);train.add(this.light);
+    this.light=new THREE.PointLight(0xffe8c6,4.2,14,1.4);train.add(this.light);
+    this.ceiling=new THREE.PointLight(0xffd9a0,4.5,12,1.2);train.add(this.ceiling);
   }
   car(train,kit,index){
     const root=new THREE.Group();root.name=index<8?'Window-seat saloon':'Cloud Café';root.position.z=-index*CAR_PITCH-CAR_LENGTH/2;train.add(root);this.groups.push(root);
@@ -73,7 +75,7 @@ export class TravellingRooms{
     const ceiling=new THREE.BufferGeometry();ceiling.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));ceiling.setIndex(idx);ceiling.computeVertexNormals();
     const ceilMat=m.ivory.clone();ceilMat.side=THREE.DoubleSide;put(g,ceiling,ceilMat,[0,0,0]);
     box(g,m.wood,[0,3.71,0],[.6,.04,24.8]);
-    for(let z=-10;z<=10;z+=3.2){box(g,m.light,[0,3.676,z],[.32,.025,1.55]);}
+    for(let z=-10;z<=10;z+=3.2){box(g,m.light,[0,3.676,z],[.5,.04,2.2]);}
     if(cafe)this.cafe(g,kit,index);else this.seating(g,kit,index);
     for(const end of [-1,1]){
       const z=end*10.9,terminal=(index===6&&end===1)||(index===9&&end===-1);
@@ -106,6 +108,9 @@ export class TravellingRooms{
       box(g,m.dark,[side*1.23,1.78,z+.41],[.63,.22,.025]);
       box(g,m.ivory,[side*1.23,1.83,z+.43],[.34,.12,.012]);
       if(row%3===1){const tea=kit.clone('tea_set');tea.position.set(side*1.23,2.03,z+.5);tea.scale.setScalar(.27);g.add(tea);}
+      // A reading light and a small curtain beside each window.
+      box(g,m.light,[side*1.40,3.05,z+.6],[.10,.04,.10]);
+      box(g,m.sage,[side*1.56,2.95,z+1.05],[.04,.50,.06]);
     }
     const route=put(g,new THREE.PlaneGeometry(.70,.70),m.map,[-1.575,2.68,9.4]);route.rotation.y=Math.PI/2;
   }
@@ -140,6 +145,37 @@ export class TravellingRooms{
       put(g,new THREE.IcosahedronGeometry(.085,1),M.plain(0xe5b8ba),[side*1.43,2.53,-4.4],[1,.45,1]);
     }
   }
+  simple(train,kit,index){
+    const root=new THREE.Group();root.name='Coach';root.position.z=-index*CAR_PITCH-CAR_LENGTH/2;train.add(root);this.groups.push(root);
+    const g=new THREE.Group();root.add(g);const m=this.mat;
+    box(g,m.wood,[0,FLOOR-.025,0],[3.38,.04,24.98]);
+    box(g,m.carpet,[0,FLOOR+.002,0],[1.50,.012,24.97]);
+    for(const side of [-1,1]){
+      box(g,m.wood,[side*1.62,1.60,0],[.065,.88,24.8]);
+      box(g,m.ivory,[side*1.61,2.05,0],[.14,.07,24.8]);
+      box(g,m.dark,[side*1.61,1.21,0],[.05,.10,24.8]);
+      for(let j=0;j<4;j++){
+        const z=-9+j*6;
+        for(const dz of [-.81,.81])box(g,m.ivory,[side*1.64,2.75,z+dz],[.12,1.26,.075]);
+        box(g,m.ivory,[side*1.64,3.38,z],[.12,.09,1.7]);
+        box(g,m.ivory,[side*1.66,3.23,z],[.10,.21,1.58]);
+      }
+      box(g,m.ivory,[side*1.40,3.52,0],[.48,.32,24.7]);
+      box(g,m.light,[side*1.15,3.49,0],[.04,.045,24.4]);
+      for(const x of [1.17,1.31,1.45,1.59])box(g,m.gold,[side*x,3.19,0],[.035,.035,20.8]);
+      for(let z=-10;z<=10;z+=1.85)box(g,m.gold,[side*1.39,3.19,z],[.55,.045,.045]);
+    }
+    box(g,m.ivory,[0,3.57,0],[3.10,.10,24.7]);
+    for(let z=-10;z<=10;z+=3.2)box(g,m.light,[0,3.52,z],[.5,.04,2.2]);
+    for(let row=0;row<3;row++)for(const side of [-1,1]){
+      const z=-7+row*6;const seat=kit.clone('seat_pair');seat.position.set(side*1.23,FLOOR,z);seat.scale.set(.53,.91,.9);g.add(seat);
+      box(g,m.sage,[side*1.56,2.95,z+1.05],[.04,.50,.06]);
+      box(g,m.light,[side*1.40,3.05,z+.6],[.10,.04,.10]);
+    }
+    const art=put(g,new THREE.PlaneGeometry(.70,.70),m.print,[-1.575,2.68,7]);art.rotation.y=Math.PI/2;
+    box(g,m.sage,[1.35,3.34,5],[.38,.26,.65]);
+    const parts=mergeTemplate(g);g.clear();for(const p of parts){const o=put(g,p.geometry,p.material,[0,0,0]);o.receiveShadow=true;}
+  }
   gangway(train,i){
     const g=new THREE.Group();g.name='Enclosed flexible gangway';g.position.z=-(i*CAR_PITCH+25.425);train.add(g);const m=this.mat;
     box(g,m.dark,[0,1.09,0],[3.04,.12,.92]);box(g,m.carpet,[0,1.152,0],[1.50,.012,.92]);
@@ -159,7 +195,8 @@ export class TravellingRooms{
       portal.open+=(target-portal.open)*Math.min(1,dt*7);
       for(const {panel,side} of portal.panels)panel.position.x=side*(.46+portal.open*.99);
     }
-    this.light.position.set(0,3.15,-motor.s+1.2);this.light.intensity=motor.mode==='interior'?3.3:0;
+    this.light.position.set(0,3.15,-motor.s+1.2);this.light.intensity=motor.mode==='interior'?4.2:0;
+    this.ceiling.position.set(0,3.50,-motor.s+1.2);this.ceiling.intensity=motor.mode==='interior'?4.5:0;
     for(const g of this.groups)g.visible=Math.abs(-g.position.z-motor.s)<65;
   }
 }

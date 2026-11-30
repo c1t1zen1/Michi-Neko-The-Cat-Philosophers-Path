@@ -89,13 +89,13 @@ function updateCamera(dt,route){
   const aspect=camera.aspect,portrait=aspect<.85;
   const x=started?motor.x:-.4,s=started?motor.s:11,y=started?motor.y:6.8;
   const yaw=started?input.yaw:-.56,dist=inside?Math.min(input.distance,3.1):overpass?9.2:input.distance*(portrait?1.12:1);
-  const pitch=inside?clamp(input.pitch,.10,.25):input.pitch;
+  const pitch=inside?clamp(input.pitch,.15,.40):input.pitch;
   cameraTarget.set(x,y+(inside?.48:.5),-s);
   cameraDesired.set(x+Math.sin(yaw)*dist,y+Math.sin(pitch)*dist+(inside?.38:.8),-s+Math.cos(yaw)*dist);
   if(inside){cameraDesired.x=clamp(cameraDesired.x,-.44,.44);cameraDesired.y=clamp(cameraDesired.y,FLOOR+.80,3.12);}
   if(route.tunnel>.5&&!inside)cameraDesired.y=Math.min(cameraDesired.y,7.0);
   const k=cameraSnap?1:1-Math.exp(-dt*(inside?7:5));camera.position.lerp(cameraDesired,k);look.lerp(cameraTarget,k);camera.lookAt(look);cameraSnap=false;
-  const fov=inside?68:gentle?52:mix(52,57,route.speed/285);camera.fov=portrait?fov+8:fov;camera.updateProjectionMatrix();
+  const fov=inside?78:gentle?52:mix(52,57,route.speed/285);camera.fov=portrait?fov+8:fov;camera.updateProjectionMatrix();
   if(!gentle&&started&&!paused&&motor.mode==='roof'){
     camera.position.x+=Math.sin(journeyTime*19)*.009;camera.position.y+=Math.sin(journeyTime*23)*.011;
   }
@@ -169,7 +169,7 @@ async function boot(){
   world=new World(scene,kit,{low,scenery,sky});
   ui.loading('Michi is finding his paws…');await new Promise(r=>setTimeout(r,30));
   cat=new catModule.Cat();scene.add(cat.group);
-  catModule.catRimUniforms.uRimStrength.value=.24;catModule.catRimUniforms.uRimColor.value.set(0xffe0ab);
+  catModule.catRimUniforms.uRimStrength.value=.34;catModule.catRimUniforms.uRimColor.value.set(0xffdfa8);
   for(const n of world.npcs){n.cat=new catModule.Cat(n.coat);n.cat.group.position.set(n.x,n.y,-n.s);n.cat.group.rotation.y=-Math.PI/2;n.cat.group.scale.setScalar(.94);scene.add(n.cat.group);}
   input=new Input($('scene'),actions);
   ui.ready(!!saved);addEventListener('resize',resize);addEventListener('pagehide',save);

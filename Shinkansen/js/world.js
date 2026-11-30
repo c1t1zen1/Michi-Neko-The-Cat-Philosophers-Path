@@ -42,7 +42,7 @@ export class World {
   }
   buildTrain(){
     const {kit,train}=this;const brass=M.bronze({color:0xbc9b5c}),dark=M.plain(0x233c43),blue=kit.materials.get('indigo');
-    const glazing=new THREE.MeshStandardMaterial({color:0xa0c3c0,roughness:.22,metalness:.24,transparent:true,opacity:.36,depthWrite:false,side:THREE.FrontSide});
+    const glazing=new THREE.MeshStandardMaterial({color:0xa8ccc4,roughness:.18,metalness:.30,transparent:true,opacity:.28,depthWrite:false,side:THREE.FrontSide});
     for(let i=0;i<CAR_COUNT;i++){
       const root=new THREE.Group();root.position.z=-i*CAR_PITCH-CAR_LENGTH/2;root.name=`Car ${16-i}`;train.add(root);
       const body=kit.clone('coach_shell'),roof=kit.clone('coach_roof');root.add(body,roof);
@@ -56,15 +56,29 @@ export class World {
         for(const x of [-1.25,1.25])mesh(root,new THREE.SphereGeometry(.065,8,6),new THREE.MeshBasicMaterial({color:0xffd48c}),[x,4.20,z]);
       }
       if(i<15){
-        for(const x of [-1.34,1.34])box(root,dark,[x,2.5,-12.92],[.12,2.7,.72]);
-        box(root,dark,[0,3.80,-12.92],[2.7,.12,.72]);
+        // Flexible accordion gangway — the connection every car shares.
         box(root,kit.materials.get('timber'),[0,1.09,-12.92],[2.7,.12,.72]);
-        for(let z=-12.55;z>-13.30;z-=.13)box(root,kit.materials.get('graphite'),[0,3.84,z],[2.7,.09,.04]);
+        box(root,M.cloth({color:0x3c6264}),[0,1.155,-12.92],[1.45,.012,.72]);
+        box(root,dark,[0,3.80,-12.92],[2.7,.12,.72]);
+        box(root,kit.materials.get('graphite'),[0,3.86,-12.92],[2.7,.09,.04]);
+        for(const x of [-1.30,1.30])for(let z=-12.55;z>-13.30;z-=.115)box(root,dark,[x,2.45,z],[.10,2.55,.05]);
       }
       // Underbody shadow: painted, not an expensive transparency stack.
       box(root,M.plain(0x657c6c),[0,-.05,0],[3.3,.04,24.5]);
     }
     this.rooms=new TravellingRooms(train,kit,label);
+    // Roof fittings: diamond pantographs, an antenna and a red beacon.
+    this.roofDetails=new THREE.Group();train.add(this.roofDetails);
+    for(const idx of [3,12]){const pg=kit.clone('pantograph');pg.position.set(0,4.40,-idx*CAR_PITCH-CAR_LENGTH/2);pg.rotation.y=idx===12?Math.PI:0;this.roofDetails.add(pg);}
+    const antenna=new THREE.Group();antenna.position.set(.9,4.42,-8*CAR_PITCH-CAR_LENGTH/2);this.roofDetails.add(antenna);
+    const antPole=mesh(antenna,new THREE.CylinderGeometry(.018,.028,1.5,6),dark,[0,.75,0]);
+    mesh(antenna,new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xff5a4a}),[0,1.55,0]);
+    const beacon=mesh(this.roofDetails,new THREE.SphereGeometry(.14,12,8),new THREE.MeshStandardMaterial({color:0xff3a2a,emissive:0xff2a1a,emissiveIntensity:1.2,roughness:.4}),[0,4.48,-15*CAR_PITCH-CAR_LENGTH/2]);
+    // Small amber skylights on each coach car.
+    for(let i=0;i<16;i++){const sl=mesh(this.roofDetails,new THREE.BoxGeometry(.55,.06,.85),new THREE.MeshStandardMaterial({color:0xffe0a8,emissive:0xffcc7a,emissiveIntensity:.5,roughness:.4}),[0,4.46,-i*CAR_PITCH-CAR_LENGTH/2]);sl.castShadow=false;}
+    // A brass whistle puff on the front nose and a lit destination sign.
+    const dest=mesh(train,new THREE.PlaneGeometry(1.5,.42),label('東京 · TŌKYŌ','#1a2a30','#ffd9a0',512,144),[0,4.18,-TRAIN_LENGTH-3.2]);
+    dest.rotation.y=Math.PI;train.add(dest);
     const nose=kit.clone('nose');nose.position.z=-TRAIN_LENGTH;train.add(nose);
     const rear=kit.clone('nose');rear.rotation.y=Math.PI;train.add(rear);
     this.frontNose=nose;

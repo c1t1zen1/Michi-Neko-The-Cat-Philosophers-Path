@@ -81,12 +81,33 @@ for side in [-1,1]:
     for z in [-12.1]+[i*1.85-10.2 for i in range(12)]+[12.1]:
         box(g,'window mullion',(side*1.73,2.76,z),(.14,1.3,.16),IVORY,.04)
     for z in [-11.1,11.1]:
-        box(g,'door inset',(side*1.80,2.17,z),(.035,2.1,.8),BLUE,.06)
-        box(g,'door light',(side*1.83,2.65,z),(.02,.65,.50),GLASS,.04)
+        box(g,'door frame',(side*1.74,2.20,z),(.06,2.22,.96),IVORY,.04)
+        box(g,'door inset',(side*1.78,2.17,z),(.035,2.10,.78),BLUE,.06)
+        box(g,'door light',(side*1.80,2.66,z),(.02,.62,.48),GLASS,.04)
+        box(g,'door handle',(side*1.84,2.05,z+.30),(.03,.06,.14),GOLD,.012)
 for z in [-8.5,8.5]:
     for x in [-1.2,1.2]:
         beam(g,(x,.35,z-.7),(x,.35,z+.7),.38,DARK)
     box(g,'bogie',(0,.39,z),(2.65,.45,2.1),DARK,.08)
+    # Three wheels per side per bogie, brass hubs — the undercarriage.
+    for x in [-1.12,1.12]:
+        for dz in [-.62,0,.62]:
+            beam(g,(x,.02,z+dz),(x+(.20 if x<0 else -.20),.02,z+dz),.42,DARK)
+            beam(g,(x+(.10 if x<0 else -.10),.02,z+dz),(x+(.14 if x<0 else -.14),.02,z+dz),.16,GOLD)
+# End walls at both car edges — a recessed gangway door, a side window and a handle.
+for end in [-1,1]:
+    z=end*12.42
+    box(g,'end wall',(0,2.14,z),(3.42,2.42,.16),IVORY,.03)
+    box(g,'end door',(0,2.12,z+end*.02),(1.02,1.92,.18),DARK,.03)
+    box(g,'end door window',(0,2.62,z+end*.05),(.62,.58,.20),GLASS,.03)
+    box(g,'end door handle',(.38,1.78,z+end*.10),(.05,.10,.06),GOLD,.015)
+    for x in [-1.25,1.25]:
+        box(g,'end window',(x,2.62,z),(.66,.56,.17),GLASS,.03)
+        box(g,'end window frame',(x,2.62,z),(.74,.64,.13),IVORY,.02)
+    box(g,'end wall stripe',(0,1.02,z),(3.42,.10,.17),BLUE)
+# A thin chassis spine and a paw-sized running stripe along the lower body.
+box(g,'chassis',(0,.55,0),(1.6,.30,24.4),DARK,.05)
+box(g,'stripe',(0,2.02,0),(3.46,.055,24.7),BLUE)
 
 g=asset('coach_roof')
 # Swept elliptical crown, underside at 3.8, centre paw height 4.35.
@@ -112,8 +133,16 @@ o=mesh(g,'sculpted kingfisher nose',v,f,IVORY)
 for p in o.data.polygons:p.use_smooth=True
 for side in [-1,1]:
     glass=box(g,'cockpit glazing',(side*.64,3.19,-2.8),(1.2,.08,1.5),GLASS,.16); glass.rotation_euler[0]=-.26
+    # Windscreen frame: a dark mullion around the glass.
+    box(g,'windscreen frame',(side*.64,3.26,-2.05),(1.3,.06,.12),DARK,.02)
+    box(g,'windscreen frame side',(side*1.28,3.19,-2.8),(.07,.09,1.5),DARK,.02)
     box(g,'headlight',(side*.74,1.72,-6.0),(.46,.17,.18),LAMP,.07)
+    box(g,'marker light',(side*.30,1.55,-7.2),(.20,.12,.10),LAMP,.03)
     beam(g,(side*1.76,1.9,0),(side*.55,1.44,-7),.075,BLUE)
+# A brass whistle on the nose crown and a destination sign shelf.
+beam(g,(0,3.85,-1.2),(0,4.25,-1.2),.05,GOLD)
+box(g,'whistle',(0,4.30,-1.2),(.14,.22,.14),GOLD,.04)
+box(g,'sign shelf',(0,3.95,-3.2),(.95,.07,.06),DARK,.02)
 
 g=asset('seat_pair')
 for x in [-.39,.39]:
@@ -216,6 +245,16 @@ for i in range(9):
         beam(g,(w,h,z),(-w+.6,h+6,z*.9),.13,RED)
 box(g,'observatory',(0,36,0),(9,2.8,9),CREAM,.4)
 beam(g,(0,54,0),(0,69,0),.30,RED)
+
+# A diamond scissor pantograph — the roof's power-and-charm detail.
+g=asset('pantograph')
+box(g,'base',(0,.06,0),(1.35,.12,1.05),DARK,.03)
+beam(g,(-.55,.12,0),(0,.82,0),.05,DARK)
+beam(g,(.55,.12,0),(0,.82,0),.05,DARK)
+beam(g,(0,.82,0),(-.55,1.58,0),.045,DARK)
+beam(g,(0,.82,0),(.55,1.58,0),.045,DARK)
+box(g,'shoe',(0,1.66,0),(1.45,.05,.24),GOLD,.02)
+box(g,'shoe pad',(0,1.71,0),(1.15,.04,.12),DARK,.02)
 
 # Join each asset by material: efficient templates, editable source retained.
 for root in [o for o in bpy.context.scene.objects if o.type=='EMPTY']:
