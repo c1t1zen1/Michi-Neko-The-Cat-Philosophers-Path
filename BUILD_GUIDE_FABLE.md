@@ -18,13 +18,13 @@ status file, never here (§4.4). The Integrator ticks the master board.
 
 Start here, then the master board (§6). Rulings and evidence live in [the swarm records](docs/fable/swarm/README.md).
 
-**Branches:** The integration merge incorporates operator main at `1334f0c`. Classic remains the default; no default flip has been made.
+**Branches:** `origin/main` is `c25fe96`, the exact candidate reviewed in [z-final](docs/FABLE_REVIEW_2026-12-05.md). Classic remains the default; no default flip has been made. The report is merged to integration via PR #76.
 
-**Gates:** G-P0, G-F, G-V1–V3, G-C, G-T and G-R are done; G-S is provisional (R59). G-A and G-H are provisionally accepted (R82); G-FINAL and `z-final` remain pending. The Integrator reviewed the area captures, h1 and the operator's newer hero frames; h2 passed re-review.
+**Gates:** G-P0, G-F, G-V1–V3, G-C, G-T and G-R are done. G-S remains provisional (R59); G-A and G-H remain provisionally accepted (R82). The z-final review is complete: classic release GO on exact `c25fe96`; default flip NO-GO. G-FINAL remains unticked: the flip requires explicit operator approval and the review's open findings must be resolved or explicitly decided.
 
-**Solo window (R86/R87):** at `9d25774` R66 passed: medium build 1.038–1.109×, high 1.098–1.116×, and boot overhead 305–411 ms. World-ready was 1.171–1.251× medium and 1.214–1.218× high; b1 previously measured high up to 1.367×. World-ready remains a separate final-review measurement. The isolated Roof Road timing rows passed; R91 retains limits except `roof-okuribi` at 8 ms for all tiers. At the canal spot modular used 180 draws vs classic 174; carry the watch to final review. See [solo report](docs/fable/swarm/reports/solo-window-2026-12-05.md).
+**Flip follow-up:** The lantern family dependency cascade remains open; High world-ready measured 1.297× against 1.25×; the Medium river and High shrine frame-time overruns need repeat measurements. R66 build and boot passed on both tiers. See the [final report](docs/FABLE_REVIEW_2026-12-05.md) for scope, evidence and other findings.
 
-**Next:** Review this reconciliation, then run [z-final](docs/fable/swarm/briefs/z-final.md) on a fixed commit. A merge to main requires its GO; the default flip requires explicit operator approval.
+**Next:** Address or explicitly decide the modular findings and repeat the necessary review before any default flip. The operator retains the area and hero acceptance decisions and the to-dos below.
 
 **Open items to carry** (details in §6 "Open for z-final" and the G-R notes):
 - Deferred kit ids (classic): `r2` part c (bridge, corner house, roji, balconies, zushi, alley pockets/routes, street, ground); `r3`
@@ -715,7 +715,7 @@ Integrator-only. `[ ]` open, `[~]` claimed, `[x]` merged into
 | 7 | `b1-build-budget` | Modular world-build budget (R66/R89) | G-V3 | [x] merged (PR #57) |
 | 8 | `h1-hero` | Hero capture tool and shots | G-A | [x] merged (PR #56) |
 | 8 | `h2-readme` | README and docs rewrite | h1 | [x] merged (PR #58); G-A and G-H provisionally accepted (R82) |
-| 9 | `z-final` | Fable review and test | G-H | [ ] |
+| 9 | `z-final` | Fable review and test | G-H | [x] review complete (PR #76): classic GO at `c25fe96`; flip NO-GO |
 
 ### Board note (b1 build budget, 2026-12-05)
 
