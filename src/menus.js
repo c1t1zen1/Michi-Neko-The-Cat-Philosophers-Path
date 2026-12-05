@@ -114,6 +114,7 @@ export class MenuSystem {
     $('set-sensitivity').value = v.sensitivity;
     $('set-inverty').checked = v.invertY;
     $('set-quality').value = v.quality;
+    if ($('set-assetset')) $('set-assetset').value = v.assetSet;
     $('set-hints').checked = v.hints;
     if ($('set-hudmode')) $('set-hudmode').value = v.hudMode;
     if ($('set-fov')) $('set-fov').value = v.fov;
@@ -153,6 +154,11 @@ export class MenuSystem {
     bind('set-sensitivity', 'sensitivity');
     $('set-inverty').addEventListener('change', (e) => { this.settings.set('invertY', e.target.checked); this.cb.onApplySettings(); });
     $('set-quality').addEventListener('change', (e) => { this.settings.set('quality', e.target.value); this.cb.onApplySettings(); });
+    // The valley is built once per load, so a new asset set shows on the next one (§16 X.1).
+    if ($('set-assetset')) $('set-assetset').addEventListener('change', (e) => {
+      this.settings.set('assetSet', e.target.value);
+      if ($('val-assetset')) $('val-assetset').textContent = 'next load';
+    });
     $('set-hints').addEventListener('change', (e) => { this.settings.set('hints', e.target.checked); this.cb.onApplySettings(); });
     // Comfort & accessibility (U2.x) — rows are optional so older markup still boots.
     if ($('set-fov')) bind('set-fov', 'fov');

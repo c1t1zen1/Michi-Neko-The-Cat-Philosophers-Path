@@ -18,11 +18,24 @@ const DEFAULTS = {
   reduceMotion: null,   // null = follow the OS prefers-reduced-motion setting
   grain: true,
   fringe: true,
-  // Asset set (BUILD_GUIDE_FABLE §3.1): 'classic' = the original builders,
-  // 'modular' = the kit, 'auto' = classic on quality 'low', modular otherwise.
-  // Stays 'classic' until Phase 9; `?assets=` overrides it for one session.
-  assetSet: 'classic'
+  // Asset set (BUILD_GUIDE_FABLE §3.1, §16 X.2): 'classic' = the original
+  // builders, 'modular' = the kit, 'auto' = classic on quality 'low', modular
+  // otherwise. `?assets=` overrides it for one session. Rollback (X.4) is this
+  // one line back to 'classic': a saved assetSet counts only when the player
+  // picked it in the menu (assetSetChosen), so a change of this default
+  // reaches everyone who never chose.
+  assetSet: 'auto'
 };
+
+/**
+ * The asset set a saved settings object asks for: its own choice if the player
+ * made one in the menu, the default otherwise (before the flip every save
+ * carried assetSet: 'classic' as a default the player never picked).
+ * bootstrap.js reads the same rule before this module loads.
+ */
+export function savedAssetSet(saved) {
+  return saved && saved.assetSetChosen === true && typeof saved.assetSet === 'string' ? saved.assetSet : DEFAULTS.assetSet;
+}
 
 export class SettingsManager {
   constructor() {
@@ -35,11 +48,16 @@ export class SettingsManager {
       const raw = localStorage.getItem(KEY);
       if (raw) Object.assign(this.values, JSON.parse(raw));
     } catch (e) { /* corrupted save -> defaults */ }
+    this.values.assetSet = savedAssetSet(this.values);
   }
 
   set(key, value) {
     this.values[key] = value;
-    try { localStorage.setItem(KEY, JSON.stringify(this.values)); } catch (e) {}
+    if (key === 'assetSet') this.values.assetSetChosen = true;
+    // an asset set nobody picked is not saved, so the default keeps deciding it
+    const saved = { ...this.values };
+    if (saved.assetSetChosen !== true) delete saved.assetSet;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
   }
 
   get(key) { return this.values[key]; }

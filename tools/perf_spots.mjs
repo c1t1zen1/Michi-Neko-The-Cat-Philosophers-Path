@@ -12,7 +12,8 @@
 // Boots are interleaved (boot 1 of every set and tier, then boot 2, …) and
 // each records os.loadavg(), so background load spreads across tiers and is
 // on record. Several --url-suffix values compare sets in one session, e.g.
-// --url-suffix "" --url-suffix "?assets=modular" (classic vs modular).
+// --url-suffix "?assets=classic" --url-suffix "?assets=modular" (classic vs
+// modular; since the flip a bare "" boots the default, 'auto').
 //
 // Prints a markdown table (and writes the raw numbers to --out). Uses
 // tools/headless.mjs (Playwright outside the repo: PLAYWRIGHT_MODULE).
@@ -39,8 +40,9 @@ export const SPOTS = {
 const TIERS = ['low', 'medium', 'high'];
 
 // Timing hooks, installed before any page script. The Game constructor's
-// first statement looks up #canvas; it ends by calling this.loop(), which
-// renders the first frame synchronously.
+// first statement looks up #canvas; Game.init() ends by calling this.loop()
+// once the world is built (and the kit's work beside the build has landed),
+// which renders the first frame synchronously.
 const TIMING_HOOK = `(() => {
   if (window.__perf) return;
   const P = window.__perf = { t: {} };
@@ -432,7 +434,7 @@ const USAGE = `Usage: node tools/perf_spots.mjs [options] --out <file.json>
   --warmup ms                    frames before measuring each spot (default 3000)
   --hour H                       fixed time of day (default 10.5), clear weather
   --url-suffix S                 appended to /index.html, e.g. "?assets=modular"; repeat it to compare
-                                 sets in one session (boots interleave): --url-suffix "" --url-suffix "?assets=modular"
+                                 sets in one session (boots interleave): --url-suffix "?assets=classic" --url-suffix "?assets=modular"
   --gpu metal|swiftshader        default ${DEFAULT_GPU}
   --size WxH                     viewport (default 1200x750, device scale 1)
   --shots <dir>                  JPG of each tier × spot from the first boot
