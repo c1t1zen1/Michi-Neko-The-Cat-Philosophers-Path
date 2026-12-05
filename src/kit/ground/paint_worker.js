@@ -8,8 +8,8 @@
 // The layer ids come in the worker's name ('ground-layers:earth,meadow,…'),
 // not in a message: a message to a worker waits for the page's thread, which
 // is busy building the world, so the worker paints as soon as it runs.
-import { paintArrays } from './paint.js?v=20261116a';
-import { groundField } from '../../texture_fields.js?v=20261116a';
+import { paintArrays } from './paint.js?v=20261205a';
+import { groundField } from '../../texture_fields.js?v=20261205a';
 
 // The first raster call on a worker canvas waits for the page's thread (a
 // one-time setup), so make it now, while Game.init() waits for 'started' with

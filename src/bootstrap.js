@@ -44,7 +44,7 @@ function showError(error) {
 
 function loadEngineModule() {
   if (!engineModule) {
-    engineModule = import('./main.js?v=20261116a');
+    engineModule = import('./main.js?v=20261205a');
     prefetchKit();
   }
   return engineModule;
@@ -62,8 +62,8 @@ function loadEngineModule() {
  * in one place (§16 X.4).
  */
 function prefetchKit() {
-  const fetchKit = () => import('./kit/index.js?v=20261116a')
-    .then((m) => Promise.all([import('./kit/materials.js?v=20261116a'), ...Object.values(m.FAMILIES || {}).map((load) => load())]))
+  const fetchKit = () => import('./kit/index.js?v=20261205a')
+    .then((m) => Promise.all([import('./kit/materials.js?v=20261205a'), ...Object.values(m.FAMILIES || {}).map((load) => load())]))
     .catch(() => {});   // the runtime imports (and reports) for real
   try {
     const flag = new URLSearchParams(location.search).get('assets');
@@ -73,7 +73,7 @@ function prefetchKit() {
     }
     const saved = JSON.parse(localStorage.getItem('catwalk_settings_v1') || 'null') || {};
     if (saved.quality !== 'medium' && saved.quality !== 'high') return;   // auto or low: let the runtime decide, no early fetch
-    import('./settings.js?v=20261116a')
+    import('./settings.js?v=20261205a')
       .then(({ savedAssetSet }) => {
         const set = savedAssetSet(saved);
         if (set === 'modular' || set === 'auto') fetchKit();   // 'auto' is modular on medium and high

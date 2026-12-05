@@ -2,11 +2,11 @@
 // bamboo post with a rain cap, a framed board, a painted lit face and two cord
 // lashings. Promoted from labs/fences/js/sign.js. Origin at the ground in
 // front of the north fence; the face reads from -z like the classic sign.
-import { defineAsset } from '../contract.js?v=20261116a';
-import { culmGeometry, knotGeometry, bake } from '../shared/fences/culm.js?v=20261116a';
-import { canvas2d, canvasTexture } from '../craft.js?v=20261116a';
-import { KIT_SHARED, tintToward } from '../materials.js?v=20261116a';
-import { paintOnFirstUpload } from '../paint-on-first-upload.js?v=20261116a';
+import { defineAsset } from '../contract.js?v=20261205a';
+import { culmGeometry, knotGeometry, bake } from '../shared/fences/culm.js?v=20261205a';
+import { canvas2d, canvasTexture } from '../craft.js?v=20261205a';
+import { KIT_SHARED, tintToward } from '../materials.js?v=20261205a';
+import { paintOnFirstUpload } from '../paint-on-first-upload.js?v=20261205a';
 
 const matOr = (ctx, name, make) => (ctx.MAT && ctx.MAT[name]) || make();
 

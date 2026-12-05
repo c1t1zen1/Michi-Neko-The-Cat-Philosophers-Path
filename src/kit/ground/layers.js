@@ -28,9 +28,9 @@
 // have not landed (no worker, a worker error, a read before the first frame),
 // it paints them here.
 import * as THREE from 'three';
-import { groundTextures } from '../../textures.js?v=20261116a';
-import { N, LAYERS, packLayers, paintArrays } from './paint.js?v=20261116a';
-import { besideBuild } from '../materials.js?v=20261116a';
+import { groundTextures } from '../../textures.js?v=20261205a';
+import { N, LAYERS, packLayers, paintArrays } from './paint.js?v=20261205a';
+import { besideBuild } from '../materials.js?v=20261205a';
 
 export { LAYERS, packLayers };
 
@@ -84,7 +84,7 @@ function paintInWorker(need) {
   if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof ImageData === 'undefined') return null;
   let worker;
   try {
-    worker = new Worker(new URL('./paint_worker.js?v=20261116a', import.meta.url), { type: 'module', name: 'ground-layers:' + [...need].join(',') });
+    worker = new Worker(new URL('./paint_worker.js?v=20261205a', import.meta.url), { type: 'module', name: 'ground-layers:' + [...need].join(',') });
   } catch (error) {
     return null;
   }

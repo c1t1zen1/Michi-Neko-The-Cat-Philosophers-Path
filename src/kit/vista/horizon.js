@@ -7,9 +7,9 @@
 // unchanged; the surface adds a lit crest and a pale ridge line against the
 // sky.
 import * as THREE from 'three';
-import { worldNoise } from '../../textures.js?v=20261116a';
-import { ridgeRingGeometry } from '../shared/ranges/landform.js?v=20261116a';
-import { clamp01, pick, disposeAll } from './ground.js?v=20261116a';
+import { worldNoise } from '../../textures.js?v=20261205a';
+import { ridgeRingGeometry } from '../shared/ranges/landform.js?v=20261205a';
+import { clamp01, pick, disposeAll } from './ground.js?v=20261205a';
 
 // [r0, r1] cover the classic slab's depth on the +z axis; the rest is its definition
 const RANGES = [

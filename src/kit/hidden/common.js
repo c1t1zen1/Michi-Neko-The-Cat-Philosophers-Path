@@ -5,8 +5,8 @@
 //
 // Nothing here reads Math.random or Date.now.
 import * as THREE from 'three';
-import { TAU, sstep, canvas2d, canvasTexture, indexed } from '../craft.js?v=20261116a';
-import { nightnessAt } from '../shared/lanterns/light.js?v=20261116a';
+import { TAU, sstep, canvas2d, canvasTexture, indexed } from '../craft.js?v=20261205a';
+import { nightnessAt } from '../shared/lanterns/light.js?v=20261205a';
 
 export { nightnessAt, TAU, sstep };
 

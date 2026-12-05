@@ -4,8 +4,8 @@
 // packed into the bytes of two layer arrays. No three.js and no DOM beyond a
 // canvas, so the same code paints on the page and in paint_worker.js, which
 // paints them while the world builds (z-final I2). layers.js makes the textures.
-import { makeCanvas } from '../../texture_fields.js?v=20261116a';
-import { mulberry32 } from '../rng.js?v=20261116a';
+import { makeCanvas } from '../../texture_fields.js?v=20261205a';
+import { mulberry32 } from '../rng.js?v=20261205a';
 
 // craft.js's rng(seed), without craft.js's three.js
 const rng = (seed = 1) => mulberry32((seed >>> 0) || 1);

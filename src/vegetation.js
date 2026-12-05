@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { barkTextures, texturedMaterial } from './textures.js?v=20261116a';
-import * as foliage from './foliage.js?v=20261116a';
-import { GrassSystem, BiomeMask } from './grass.js?v=20261116a';
-import { CLASSIC_ASSETS, isAssetInstance, scopeAssets } from './kit/runtime.js?v=20261116a';
-import { KIT_TABLES } from './countryside.js?v=20261116a';
+import { barkTextures, texturedMaterial } from './textures.js?v=20261205a';
+import * as foliage from './foliage.js?v=20261205a';
+import { GrassSystem, BiomeMask } from './grass.js?v=20261205a';
+import { CLASSIC_ASSETS, isAssetInstance, scopeAssets } from './kit/runtime.js?v=20261205a';
+import { KIT_TABLES } from './countryside.js?v=20261205a';
 
 const {
   createFoliageMaterial, createFoliageDepthMaterial, createBranchMaterial, leafSprayTexture, leafMassTexture,

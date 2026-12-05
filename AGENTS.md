@@ -53,7 +53,7 @@ Every module import carries `?v=<tag>`. Keep all tags in sync when editing:
 find src -name '*.js' -exec sed -i '' -E "s/\?v=[0-9a-z]+/?v=YYYYMMDD<letter>/g" {} + && sed -i '' -E "s/\?v=[0-9a-z]+/?v=YYYYMMDD<letter>/g" index.html
 ```
 
-Current tag: `20261116a` (the `tools/*_preview.*` sheets,
+Current tag: `20261205a` (the `tools/*_preview.*` sheets,
 `tools/kit_contract_test.html/.js` and the Roof Road's tagged imports carry it
 too; `Shinkansen/` tags its own files and is left out of a bump). A tag bump touches every
 module's import lines, including `mountaintop.js` — change only the `?v=`

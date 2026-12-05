@@ -1,4 +1,4 @@
-import { defineCreature } from '../creature.js?v=20261116a';
+import { defineCreature } from '../creature.js?v=20261205a';
 
 /** Larry, the corral's turtle guardian. Patrol and the Jade Paw challenge stay in countryside.js. */
 export const LARRY = defineCreature({

@@ -4,15 +4,15 @@
 // lanterns family's pool toro) for a kit whole. Positions are local to the
 // part's own origin: the owner places the group at the layout's x, y, z.
 import * as THREE from 'three';
-import { TAU, sstep, canvas2d, canvasTexture, merge, indexed, rockGeometry, withUv } from '../craft.js?v=20261116a';
-import { fitRock, variantRock, placed, bake, DETAIL, rockMaterials } from '../shared/rocks/stone.js?v=20261116a';
-import { assets as lanternAssets } from '../shared/lanterns/assets.js?v=20261116a';
-import { defaultParams } from '../contract.js?v=20261116a';
-import { paintOnFirstUpload } from '../paint-on-first-upload.js?v=20261116a';
+import { TAU, sstep, canvas2d, canvasTexture, merge, indexed, rockGeometry, withUv } from '../craft.js?v=20261205a';
+import { fitRock, variantRock, placed, bake, DETAIL, rockMaterials } from '../shared/rocks/stone.js?v=20261205a';
+import { assets as lanternAssets } from '../shared/lanterns/assets.js?v=20261205a';
+import { defaultParams } from '../contract.js?v=20261205a';
+import { paintOnFirstUpload } from '../paint-on-first-upload.js?v=20261205a';
 import {
   nightnessAt, dayLightAt, calmAt, hourOf, shared, glowTexture, leafMaterial, freePrivate,
   polarDisc, bakeAt, tint, glowPoints, compose, single
-} from './common.js?v=20261116a';
+} from './common.js?v=20261205a';
 
 const TIER = (t, hero, mid, far) => (t === 'hero' ? hero : t === 'mid' ? mid : far);
 

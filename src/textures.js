@@ -1,5 +1,5 @@
 ﻿import * as THREE from 'three';
-import { hash2, smooth, valueNoise, fbm, makeCanvas, fieldToCanvas, mix3, groundField } from './texture_fields.js?v=20261116a';
+import { hash2, smooth, valueNoise, fbm, makeCanvas, fieldToCanvas, mix3, groundField } from './texture_fields.js?v=20261205a';
 
 /**
  * Procedural material library.
