@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Browser checks for the a1-village changes that need the real three.js or the
 // running game (the Node units are tools/a1_village_test.mjs):
-//   1. the fence bake (src/kit/fences/culm.js bake) equals the original baker,
+//   1. the fence bake (src/kit/shared/fences/culm.js bake) equals the original baker,
 //      geo.clone().applyMatrix4() per copy merged by mergeGeometries() (the
 //      oracle, kept here), byte for byte: attributes, index type, userData,
 //      groups, bounds, on culm and knot geometries of every tier;
@@ -30,7 +30,7 @@ const check = (name, ok, detail = '') => { if (ok) passed++; else failed++; cons
     const r = await s.page.evaluate(async (tag) => {
       const THREE = await import('three');
       const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
-      const { bake, culmGeometry, knotGeometry } = await import(`/src/kit/fences/culm.js?v=${tag}`);
+      const { bake, culmGeometry, knotGeometry } = await import(`/src/kit/shared/fences/culm.js?v=${tag}`);
       // the oracle: the baker as it was before a1-village (src/kit/fences/culm.js at 98c3a61)
       const bakeReference = (geo, objs, tints = null) => {
         const parts = objs.map((o, i) => {

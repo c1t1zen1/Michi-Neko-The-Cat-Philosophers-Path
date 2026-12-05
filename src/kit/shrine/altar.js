@@ -12,8 +12,8 @@
 import * as THREE from 'three';
 import { Bag } from '../craft.js?v=20261116a';
 import { defineAsset } from '../contract.js?v=20261116a';
-import { haloTexture } from '../lanterns/light.js?v=20261116a';
-import { castMesh, byTier, sharedPrivate, tint } from './util.js?v=20261116a';
+import { haloTexture } from '../shared/lanterns/light.js?v=20261116a';
+import { castMesh, byTier, sharedPrivate, tint } from '../shared/shrine/util.js?v=20261116a';
 
 /* ------------------------------------------------------------- mist altar --- */
 

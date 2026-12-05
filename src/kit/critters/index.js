@@ -7,7 +7,7 @@
 import { defineAsset } from '../contract.js?v=20261116a';
 import { buildSparrow } from './birds.js?v=20261116a';
 import { buildKoi } from './koi.js?v=20261116a';
-import { buildButterflies } from './butterflies.js?v=20261116a';
+import { buildButterflies } from '../shared/critters/butterflies.js?v=20261116a';
 
 const sparrowSample = () => ({
   index: 0, name: 'Sparrow 1', x: 3, y: 12, z: -4, floating: true,

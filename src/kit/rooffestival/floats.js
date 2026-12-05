@@ -5,7 +5,7 @@
 // classic record { group, tassels, musicians } that world.update() animates.
 import { PBag, seg } from './pbag.js?v=20261116a';
 import { Bag } from '../craft.js?v=20261116a';
-import { buildPagoda } from '../pagoda/build.js?v=20261116a';
+import { buildPagoda } from '../shared/pagoda/build.js?v=20261116a';
 import { makeResident } from '../../../rooftops/js/people.js?v=20261116a';
 import { mergeByMaterial } from '../../../rooftops/js/pieces/common.js?v=20261116a';
 

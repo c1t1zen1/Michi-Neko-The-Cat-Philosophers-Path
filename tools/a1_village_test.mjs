@@ -10,7 +10,7 @@
 //     game's seeds;
 //   - the pool caustics (src/kit/hidden/pool.js causticPixels): byte for
 //     byte the original nine-copy search (oracle below);
-//   - lampUpdate (src/kit/lanterns/light.js): 'lantern.kindle' only on the
+//   - lampUpdate (src/kit/shared/lanterns/light.js): 'lantern.kindle' only on the
 //     rising edge, never on the first update, once per dusk;
 //   - the runtime's side-by-side family imports (src/kit/runtime.js,
 //     handoff §2a): registry order, first-registered rule and warnings as
@@ -200,7 +200,7 @@ test('pool caustics: byte for byte the original nine-copy search', async () => {
 /* ---------------------------------------------------------- lamp kindle --- */
 
 test('lampUpdate: one lantern.kindle on the rising edge, none on the first update or while lit', async () => {
-  const { lampUpdate, KINDLE_SOUND_AT, onsetFor, kindle, nightnessAt } = await kit('lanterns/light');
+  const { lampUpdate, KINDLE_SOUND_AT, onsetFor, kindle, nightnessAt } = await kit('shared/lanterns/light');
   assert.equal(KINDLE_SOUND_AT, 0.08);
   const heard = [];
   const at = { getWorldPosition: (v) => v };

@@ -2,7 +2,7 @@
 // street lamps, courtyard and pool toro), hanging chochin and the andon.
 // Meshes are named parts; the lit paper and the halo are the `live` ones.
 import * as THREE from 'three';
-import { merge, indexed, shadows, lerp } from '../craft.js?v=20261116a';
+import { merge, indexed, shadows, lerp } from '../../craft.js?v=20261116a';
 import { stoneLantern, fitStoneLantern } from './stone.js?v=20261116a';
 import { litWashi, washiTexture, haloSprite, ownerGlow, freePrivate, lampUpdate } from './light.js?v=20261116a';
 

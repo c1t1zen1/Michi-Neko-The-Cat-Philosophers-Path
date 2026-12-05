@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Bag } from '../craft.js?v=20261116a';
-import { buildAndon } from '../lanterns/build.js?v=20261116a';
+import { buildAndon } from '../shared/lanterns/build.js?v=20261116a';
 import { TexBag, roomMats, bagMesh, groupOf, tierFlags } from './common.js?v=20261116a';
 import { buildTatami } from './room.js?v=20261116a';
 import { buildTeaware, buildFishPlatter } from './small.js?v=20261116a';

@@ -5,8 +5,8 @@
 // part's own origin: the owner places the group at the layout's x, y, z.
 import * as THREE from 'three';
 import { TAU, sstep, canvas2d, canvasTexture, merge, indexed, rockGeometry, withUv } from '../craft.js?v=20261116a';
-import { fitRock, variantRock, placed, bake, DETAIL, rockMaterials } from '../rocks/stone.js?v=20261116a';
-import { assets as lanternAssets } from '../lanterns/index.js?v=20261116a';
+import { fitRock, variantRock, placed, bake, DETAIL, rockMaterials } from '../shared/rocks/stone.js?v=20261116a';
+import { assets as lanternAssets } from '../shared/lanterns/assets.js?v=20261116a';
 import { defaultParams } from '../contract.js?v=20261116a';
 import { paintOnFirstUpload } from '../paint-on-first-upload.js?v=20261116a';
 import {

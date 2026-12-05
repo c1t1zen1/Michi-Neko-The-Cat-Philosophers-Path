@@ -8,7 +8,7 @@
 // sky.
 import * as THREE from 'three';
 import { worldNoise } from '../../textures.js?v=20261116a';
-import { ridgeRingGeometry } from '../ranges/landform.js?v=20261116a';
+import { ridgeRingGeometry } from '../shared/ranges/landform.js?v=20261116a';
 import { clamp01, pick, disposeAll } from './ground.js?v=20261116a';
 
 // [r0, r1] cover the classic slab's depth on the +z axis; the rest is its definition

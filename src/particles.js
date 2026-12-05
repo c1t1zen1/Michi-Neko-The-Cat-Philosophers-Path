@@ -53,7 +53,7 @@ export class Particles {
 
   /**
    * How much of their motion kit weather keeps: CALM (0.3) while the comfort
-   * setting is on (Game.applyComfort() toggles body.reduce-motion), else 1. The kit twin is reducedMotion()/CALM in kit/weather/sprites.js (not imported here: classic must not load the kit).
+   * setting is on (Game.applyComfort() toggles body.reduce-motion), else 1. The kit twin is reducedMotion()/CALM in kit/shared/weather/sprites.js (not imported here: classic must not load the kit).
    * Classic systems never read it.
    */
   motionScale() {

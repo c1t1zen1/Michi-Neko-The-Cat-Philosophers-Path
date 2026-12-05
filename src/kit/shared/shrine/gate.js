@@ -10,8 +10,8 @@
 // registers (late-game route); the three joinery pegs stay at +-span/2.
 // Geometry is merged per material: lacquer frame, black kasagi/sleeves, stone.
 import * as THREE from 'three';
-import { V3, sweep, ringRect, tube, lerp } from '../craft.js?v=20261116a';
-import { defineAsset } from '../contract.js?v=20261116a';
+import { V3, sweep, ringRect, tube, lerp } from '../../craft.js?v=20261116a';
+import { defineAsset } from '../../contract.js?v=20261116a';
 import { SORI, curveOf, solveGate, postTopY } from './solve.js?v=20261116a';
 import { bake, castMesh, byTier, gameMat } from './util.js?v=20261116a';
 

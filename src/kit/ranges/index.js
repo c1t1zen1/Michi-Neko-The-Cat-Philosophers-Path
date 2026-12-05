@@ -10,7 +10,7 @@
 // (`ridgeRingGeometry`, `valleyRangeColors`, `terrainHeight`) and forest.js
 // (`canopySet`, `flaredTrunk`).
 import { defineAsset } from '../contract.js?v=20261116a';
-import { terrainHeight, terrainSector } from './landform.js?v=20261116a';
+import { terrainHeight, terrainSector } from '../shared/ranges/landform.js?v=20261116a';
 import { buildMountains } from './mountains.js?v=20261116a';
 import { buildEdgeForest, buildEdgeUndergrowth, buildFoothillForest } from './forest.js?v=20261116a';
 import { buildDistantVillage } from './village.js?v=20261116a';

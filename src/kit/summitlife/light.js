@@ -13,7 +13,7 @@
 // softer, streaked texture and lets them sway a little.
 import * as THREE from 'three';
 import { canvas2d, canvasTexture, rng as seeded } from '../craft.js?v=20261116a';
-import { glowTexture, sharedTexture, reducedMotion, CALM } from '../weather/sprites.js?v=20261116a';
+import { glowTexture, sharedTexture, reducedMotion, CALM } from '../shared/weather/sprites.js?v=20261116a';
 
 export function buildSummitLight(ctx, layout, p) {
   const group = new THREE.Group();

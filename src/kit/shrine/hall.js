@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { Bag, V3, merge, indexed } from '../craft.js?v=20261116a';
 import { defineAsset } from '../contract.js?v=20261116a';
-import { box, bake, castMesh, byTier, gameMat, bagMat, tint } from './util.js?v=20261116a';
+import { box, bake, castMesh, byTier, gameMat, bagMat, tint } from '../shared/shrine/util.js?v=20261116a';
 
 const DARK = 0x3b2a1c, BOARD = [0x8a6a46, 0x7d5f3e, 0x94744d], LIGHT = 0xd6c29a, RED = 0xa83a26, STONE_UP = 0x8e8e86;
 

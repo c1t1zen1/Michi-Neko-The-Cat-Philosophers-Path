@@ -686,6 +686,38 @@ export const things = [
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('kit_check keeps families independent: a family may import src/kit/shared/, never another family; shared never imports a family (z-final I1)', () => {
+  const root = fixtureRoot();
+  try {
+    const kit = join(root, 'src', 'kit');
+    for (const d of ['shrine', 'clearing', join('shared', 'stone')]) mkdirSync(join(kit, d), { recursive: true });
+    writeFileSync(join(kit, 'shared', 'stone', 'lamp.js'), `export const lamp = 1;\n`);
+    writeFileSync(join(kit, 'shrine', 'index.js'), `import { defineAsset } from '../contract.js?v=${TAG}';
+import { lamp } from '../shared/stone/lamp.js?v=${TAG}';
+export const assets = [defineAsset({ id: 'torii', family: 'shrine', build() { return lamp; } })];
+`);
+    writeFileSync(join(kit, 'clearing', 'index.js'), `export const assets = [];\n`);
+    writeFileSync(join(kit, 'index.js'), generateIndex(root).text);
+    let r = runCheck(root);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /OK   src\/kit\/shared\/ is shared code, not a family/);
+    assert.doesNotMatch(r.stdout, /^FAIL/m);
+    // a family importing another family's folder fails
+    writeFileSync(join(kit, 'clearing', 'index.js'), `import { assets as gates } from '../shrine/index.js?v=${TAG}';\nexport const assets = [];\n`);
+    // shared code importing a family fails too
+    writeFileSync(join(kit, 'shared', 'stone', 'lamp.js'), `import { assets } from '../../shrine/index.js?v=${TAG}';\nexport const lamp = 1;\n`);
+    // shared/ with an index.js would turn it into a family
+    writeFileSync(join(kit, 'shared', 'index.js'), `export const assets = [];\n`);
+    r = runCheck(root);
+    assert.equal(r.status, 1);
+    for (const expect of [
+      /FAIL src\/kit\/clearing\/index\.js: the clearing family imports the shrine family/,
+      /FAIL src\/kit\/shared\/stone\/lamp\.js: shared code imports the shrine family/,
+      /FAIL src\/kit\/shared\/ must not have an index\.js/
+    ]) assert.match(r.stdout, expect, r.stdout);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 /* ------------------------------------------------- kit-overrides.json paths --- */
 
 test('kit-overrides.json: a missing file (404 / network error / null) is normal — no warning, modular still loads', async () => {

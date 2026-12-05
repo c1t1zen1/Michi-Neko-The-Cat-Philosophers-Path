@@ -10,8 +10,8 @@
 // (+ `count`) and sizes by `params`, so a lane can hand it any spawn volume
 // (see boxVolume() in sprites.js) and drive the position buffer itself.
 import { defineAsset } from '../contract.js?v=20261116a';
-import { weatherCloud, cloudInstance, petalTexture, flakeTexture, glowTexture, boxVolume } from './sprites.js?v=20261116a';
-import { buildRain, buildRainRipples } from './rain.js?v=20261116a';
+import { weatherCloud, cloudInstance, petalTexture, flakeTexture, glowTexture, boxVolume } from '../shared/weather/sprites.js?v=20261116a';
+import { buildRain, buildRainRipples } from '../shared/weather/rain.js?v=20261116a';
 import { buildDappledLight } from './light.js?v=20261116a';
 
 const PETAL_TINTS = [0xfff2f5, 0xffe3ea, 0xffd2de, 0xf8c2d2, 0xffeaf0];

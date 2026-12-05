@@ -4,7 +4,7 @@
 // Params are general (size, moss, weathering, facets) so the summit's brow
 // stones (s2-clearing) can reuse the same builders.
 import { defineAsset } from '../contract.js?v=20261116a';
-import { DETAIL, KEY_DETAIL, weatherOpts, variantRock, fitRock, placed, bake, rockMaterials } from './stone.js?v=20261116a';
+import { DETAIL, KEY_DETAIL, weatherOpts, variantRock, fitRock, placed, bake, rockMaterials } from '../shared/rocks/stone.js?v=20261116a';
 import { rockGeometry, withUv } from '../craft.js?v=20261116a';
 
 const PARAMS = {
