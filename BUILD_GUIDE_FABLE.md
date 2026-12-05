@@ -739,9 +739,14 @@ Integrator-only. `[ ]` open, `[~]` claimed, `[x]` merged into
 | 7 | `a1-village` | Village area pass | G-V3, G-C | [x] |
 | 7 | `a2-hilltop` | Hilltop area pass | G-S | [x] |
 | 7 | `a3-rooftops` | Roof Road area pass | G-R | [x] merged as 6f396e4 (PR #55); its timing rows wait for the solo window (R86/R87) |
+| 7 | `b1-build-budget` | Modular world-build budget (R66/R89) | G-V3 | [x] merged (PR #57) |
 | 8 | `h1-hero` | Hero capture tool and shots | G-A | [x] merged (PR #56) |
 | 8 | `h2-readme` | README and docs rewrite | h1 | [ ] |
 | 9 | `z-final` | Fable review and test | G-H | [ ] |
+
+### Board note (b1 build budget, 2026-12-05)
+
+- `b1-build-budget` merged (PR #57); R89 handoff already applied. Two solo three-boot batches at `f92b930` pass R66: medium build 1.024 / 1.057 × and boot +218 / +246 ms; high build 1.097 / 1.201 × and boot +333 / +510 ms. High world-ready 1.222 / 1.367 × remains a separate z-final item. The pre-existing roof-okuribi timing watch awaits the official solo window; G-A and G-H remain open. Evidence: `docs/fable/status/b1-build-budget.md` and `docs/fable/swarm/reports/b1-build-budget-report.md`.
 
 ### Board notes (G-V2 and G-C chores, 2026-11-14)
 
