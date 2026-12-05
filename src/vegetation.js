@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { barkTextures, texturedMaterial } from './textures.js?v=20261116a';
-import {
-  createFoliageMaterial, createFoliageDepthMaterial, createBranchMaterial, leafSprayTexture, leafMassTexture,
-  buildCanopy, drawCanopy, updateFoliage
-} from './foliage.js?v=20261116a';
+import * as foliage from './foliage.js?v=20261116a';
 import { GrassSystem, BiomeMask } from './grass.js?v=20261116a';
 import { CLASSIC_ASSETS, isAssetInstance, scopeAssets } from './kit/runtime.js?v=20261116a';
 import { KIT_TABLES } from './countryside.js?v=20261116a';
+
+const {
+  createFoliageMaterial, createFoliageDepthMaterial, createBranchMaterial, leafSprayTexture, leafMassTexture,
+  buildCanopy, updateFoliage
+} = foliage;
 
 // Trees past this radius stand in or behind the edge-forest wall and are
 // built as textured leaf masses; inside it they are hero trees with
@@ -257,11 +259,13 @@ export class Vegetation {
     const id = rim ? 'rim-trees' : (TREE_IDS[kind] || kind);
     const assets = this.assets || CLASSIC_ASSETS;
     let built, canopyTape = null;
-    // (a stand-in kit with only build(), as the systems seam test hands in, keeps the classic canopy)
-    if (typeof assets.setFor === 'function' && typeof assets.has === 'function' && assets.setFor(id) === 'modular' && assets.has(id)) {
+    // A cached foliage module from before R89 keeps the full canopy path.
+    if (typeof foliage.drawCanopy === 'function' &&
+        typeof assets.setFor === 'function' && typeof assets.has === 'function' &&
+        assets.setFor(id) === 'modular' && assets.has(id)) {
       canopyTape = [];
       const record = () => { const v = this.rng(); canopyTape.push(v); return v; };
-      built = drawCanopy(record, canopyOpts);
+      built = foliage.drawCanopy(record, canopyOpts);
     } else {
       built = buildCanopy(this.rng, canopyOpts);
     }

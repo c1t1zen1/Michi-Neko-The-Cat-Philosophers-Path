@@ -5,7 +5,8 @@
 import { defineAsset } from '../contract.js?v=20261116a';
 import { culmGeometry, knotGeometry, bake } from './culm.js?v=20261116a';
 import { canvas2d, canvasTexture } from '../craft.js?v=20261116a';
-import { KIT_SHARED, tintToward, paintOnFirstUpload } from '../materials.js?v=20261116a';
+import { KIT_SHARED, tintToward } from '../materials.js?v=20261116a';
+import { paintOnFirstUpload } from '../paint-on-first-upload.js?v=20261116a';
 
 const matOr = (ctx, name, make) => (ctx.MAT && ctx.MAT[name]) || make();
 
@@ -13,7 +14,7 @@ let faceMap = null;   // one canvas texture for the page (shared: never disposed
 function faceTexture(THREE) {
   if (faceMap && faceMap.userData.rev === THREE.REVISION) return faceMap;
   const [c, x] = canvas2d(512, 160);
-  // painted on the face's first upload (R66: out of the world build; materials.js paintOnFirstUpload)
+  // R66: defer painting until the face texture is first uploaded.
   faceMap = paintOnFirstUpload(canvasTexture(c), () => {
     x.fillStyle = '#e7d0a4'; x.fillRect(0, 0, 512, 160);
     for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(120,86,48,${0.025 + (i % 5) * 0.01})`; x.fillRect((i * 97) % 512, (i * 31) % 160, 90 + (i % 7) * 20, 2); }

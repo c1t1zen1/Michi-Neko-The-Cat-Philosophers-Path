@@ -8,7 +8,7 @@ import { TAU, sstep, canvas2d, canvasTexture, merge, indexed, rockGeometry, with
 import { fitRock, variantRock, placed, bake, DETAIL, rockMaterials } from '../rocks/stone.js?v=20261116a';
 import { assets as lanternAssets } from '../lanterns/index.js?v=20261116a';
 import { defaultParams } from '../contract.js?v=20261116a';
-import { paintOnFirstUpload } from '../materials.js?v=20261116a';
+import { paintOnFirstUpload } from '../paint-on-first-upload.js?v=20261116a';
 import {
   nightnessAt, dayLightAt, calmAt, hourOf, shared, glowTexture, leafMaterial, freePrivate,
   polarDisc, bakeAt, tint, glowPoints, compose, single
@@ -108,7 +108,7 @@ function causticTexture(km, L) {
   const sites = causticSites(L);
   return shared(km, 'caustic:' + sites.length + ':' + sites[0][0].toFixed(5), () => {
     const [c2, x2] = canvas2d(128, 128);
-    // painted on the texture's first upload (R66: out of the world build; materials.js paintOnFirstUpload)
+    // R66: defer painting until the caustic texture is first uploaded.
     const t = paintOnFirstUpload(canvasTexture(c2, { repeat: true }), () => {
       const N = 64, [c, x] = canvas2d(N, N), img = x.createImageData(N, N);
       causticPixels(sites, N, img.data);

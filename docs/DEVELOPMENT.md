@@ -91,7 +91,7 @@ All of the apps below live inside this repository for internal R&D, art directio
 - **Interface & comfort** — collapsible emakimono scroll HUD (*Minimal* or *Guided*), top compass strip, soft optional waypoints, touch controls, FOV slider, UI scale, large dialogue text, high-contrast mode, OS-aware *Reduce Motion*, grain/fringe toggles, and versioned `localStorage` saves with rotating backup and JSON export/import.
 
 ### Technical, Performance & Modular Asset Kit
-- **Two-stage adaptive resolution & quality tiers** — `low` (1024 shadows, height fog), `medium` (2048 shadows, 8-sample AO, light shafts, bloom), `high` (4096 shadows, 14-sample AO, full shafts, chromatic fringe), eco frame floor, startup calibration, spatial instancing chunks, uniform `ColliderGrid`, and WebGL context-loss recovery.
+- **Two-stage adaptive resolution & quality tiers** — `low` (1024 shadows, height fog), `medium` (2048 shadows, 8-sample AO, light shafts, bloom), `high` (4096 shadows on desktop discrete GPUs, 2048 elsewhere, 14-sample AO, full shafts, chromatic fringe), eco frame floor, startup calibration, spatial instancing chunks, uniform `ColliderGrid`, and WebGL context-loss recovery.
 - **Modular Asset Kit (`src/kit/`)** — 28 asset families with hero/mid/far tiers, named CAD-editable part trees (`asset:<id>/<part>`), per-instance deterministic RNG streams, and material binding into `Countryside._mergeStatics()`. Controlled via `settings.assetSet`, `kit-overrides.json`, or URL flags:
   - `?assets=classic|modular|auto` — switch the asset set for a session
   - `?swap=torii:modular,toro:classic` — override individual asset IDs
@@ -174,11 +174,11 @@ node tools/verify.mjs                # Syntax, wiring, summit & rooftop manager 
 node tools/kit_check.mjs             # Kit rules, cache-tag parity & exports
 node tools/labs_check.mjs            # Static check across all Labs
 node tools/rooftop_test.mjs          # 40 route, reachability & autopilot checks
-cd dawCAT && npm test                # dawCAT test suite
-cd cadJS && npm run check            # cadJS tests & server module checks
-cd catalog && npm test               # Asset Library tests
-cd Skretch && npm test               # Skretch review board tests
-cd Shinkansen && npm test            # Eastbound stage 03 route & GLB tests
+(cd dawCAT && npm test)              # dawCAT test suite
+(cd cadJS && npm run check)          # cadJS tests & server module checks
+(cd catalog && npm test)             # Asset Library tests
+(cd Skretch && npm test)             # Skretch review board tests
+(cd Shinkansen && npm test)          # Eastbound stage 03 route & GLB tests
 ```
 
 ---
@@ -244,7 +244,13 @@ cd Shinkansen && npm test            # Eastbound stage 03 route & GLB tests
 
 ## 🧠 How This Was Made
 
-Michi-Neko began as an experimental art piece inspired by Studio Ghibli films (*The Cat Returns*, *Spirited Away*), exploration-first games (*Journey*, *Outer Wilds*, *A Short Hike*), and a real honeymoon trip to Kyoto. It is built primarily through **vibe coding** — human creative direction and Kyoto references paired with multiple state-of-the-art AI models collaborating across the game, labs, audio studio, and CAD tooling.
+Michi-Neko began as an experimental art piece inspired by Studio Ghibli films (*The Cat Returns*, *Spirited Away*), exploration-first games (*Journey*, *Outer Wilds*, *A Short Hike*), and a real honeymoon trip to Kyoto.
+
+Michi-Neko was built primarily through **vibe coding** — a collaborative process where human creative direction meets AI code generation. Several state-of-the-art large language models contributed to different parts of the codebase, guided by a human who provided the artistic vision, design decisions, and Kyoto inspiration.
+
+The result is a game that no single developer could have produced this quickly — a testament to the new creative workflows emerging at the intersection of human taste and AI capability. It's rough, it's alpha, and it's made with love.
+
+The modular asset build of November 2026 was made the same way, at a larger scale: a swarm of AI agents working from one checklist ([BUILD_GUIDE_FABLE.md](../BUILD_GUIDE_FABLE.md)), each in its own branch and lane, with an Integrator agent merging one lane at a time behind tests, and reviewers reading every lane. The human operator set the direction and approves the steps that matter, such as the default flip. When a question came up while the operator was asleep, the Integrator ruled and wrote the ruling down, and the operator may overturn any of them ([decisions](fable/decisions.md), [the swarm's records](fable/swarm/README.md)).
 
 - Earlier alpha teaser clip: [▶ Watch the teaser video](https://github.com/user-attachments/assets/98beca05-d17b-4123-a8c6-fa52245a155d)
 

@@ -18,8 +18,7 @@
 //     was cut from (the oracle below, verbatim from ef6adad);
 //   - groundLayers: the two layer textures are made without painting; the
 //     first read of image.data paints;
-//   - paintOnFirstUpload (src/kit/materials.js, for the family patches in
-//     docs/fable/handoff/b1-build-budget.md): a texture's source data is
+//   - paintOnFirstUpload (src/kit/paint-on-first-upload.js): a texture's source data is
 //     painted on its first read, once.
 // The pixels are proven in the browser: game_shot pairs on ?assets=modular
 // (docs/fable/status/b1-build-budget.md).
@@ -57,7 +56,8 @@ registerHooks({
 });
 const kit = (path) => import(`../src/kit/${path}.js?v=${TAG}`);
 const THREE = await import('three');
-const { deferredTextured, DEFERRED_MAP_KEYS, KitMaterials, paintOnFirstUpload } = await kit('materials');
+const { deferredTextured, DEFERRED_MAP_KEYS, KitMaterials } = await kit('materials');
+const { paintOnFirstUpload } = await kit('paint-on-first-upload');
 const { packLayers, groundLayers, LAYERS } = await kit('ground/layers');
 
 /* ------------------------------------------------------- deferredTextured --- */
