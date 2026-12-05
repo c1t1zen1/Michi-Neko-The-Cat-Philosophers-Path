@@ -4,7 +4,7 @@
 - Claimed:            2026-11-16 02:53 PST
 - Branch:             fable/b1-build-budget
 - Base commit:        ef6adad (fable/integration, G-R chores done, tag 20261116a)
-- State:              ready for review (R89 proofs complete; R66 build and boot pass on medium and high)
+- State:              ready for review (R89 complete; two solo three-boot batches pass R66 on medium and high)
 
 Closes ruling R66: on `?assets=modular`, medium and high, world build
 ≤ 1.25 × classic and boot total ≤ classic + 1,000 ms (budgets.md §2). Brief:
@@ -323,3 +323,42 @@ R54 excludes run 1 from the quiet timing set. `summit-pagoda` mid,
 `roof-okuribi` timings and the modular interior seam are integration watch
 items. PR [#57](https://github.com/c1t1zen1/Michi-Neko-The-Cat-Philosophers-Path/pull/57)
 contains the lane.
+
+### Fix round 2 solo benchmark
+
+On 2026-12-05, two same-session batches tested the exact clean reviewed
+revision `f92b9303d5389dea76c03e06895c2fefd7d5b5ad` (Apple M5 Max, Chromium 153.0.8010.12,
+ANGLE Metal, 1200 × 750, street at hour 10.5). Each batch used
+`--tiers medium,high --spots street --rounds 1 --frames 20 --warmup 200
+--boots 3 --gpu metal --timeout 75` with both asset-set suffixes in one
+invocation. Batch 1 put classic first. Batch 2 put modular first. The
+exclusive browser window had no other Chromium or benchmark process
+at the start, and the in-run process sample showed only our benchmark's
+Chromium tree. All 24 accepted boots started at 1-minute load
+2.26–2.70 (end loads 2.26–2.91). Zero warnings were recorded. The established optional
+`/cad-overrides.json` 404 was the only page error. The revision and arguments are recorded in each attempt's metadata.
+
+R54 excluded `r66-1-1` and `r66-1-2` after boot start loads of 3.21 and
+3.19. Their complete outputs and the partial log from the stopped
+automatic retry are retained.
+The accepted batches kept the same single-process arguments and interleave. The scratch harness
+waited immediately before each boot's load sample until load fell below 2.75. It imported the
+reviewed checkout's unchanged headless runner, which served the reviewed game. No game code,
+benchmark timings or scene flags changed. The exact six-line harness diff is in the evidence.
+
+Both batches pass R66 at both tiers.
+
+| Batch | Tier | Classic build / ready / boot (ms) | Modular build / ready / boot (ms) | Build × | Ready × | Boot Δ (ms) | R66 |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 1 | medium | 1039.3 / 1446.4 / 2087.2 | 1064.5 / 1679.1 / 2305.6 | 1.024 | 1.161 | +218.4 | Pass |
+| 1 | high | 1027.6 / 1417.3 / 2029.1 | 1127.7 / 1732.2 / 2362.2 | 1.097 | 1.222 | +333.1 | Pass |
+| 2 | medium | 1033.1 / 1458.4 / 2120.6 | 1092.5 / 1748.6 / 2366.5 | 1.057 | 1.199 | +245.9 | Pass |
+| 2 | high | 999.4 / 1378.3 / 2022.7 | 1200.1 / 1884.7 / 2532.2 | 1.201 | 1.367 | +509.5 | Pass |
+
+R89 reports world ready beside the build and boot limits. Medium ready was
+1.161 × / 1.199 × and high was 1.222 × / 1.367 ×. High exceeded the
+separate 1.25 × world-ready target in batch 2. The historical 96-boot
+interleave remains supporting evidence. The review's `roof-okuribi`
+warm-build findings and existing modular interior seam carry forward to
+integration. Raw JSON, stdout, stderr, per-boot audit and process snapshots
+are in `michi-wt/_scratch/b1-build-budget/fr2-resume-20261205/`.

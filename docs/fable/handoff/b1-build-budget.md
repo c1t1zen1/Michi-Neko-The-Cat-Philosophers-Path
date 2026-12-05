@@ -85,9 +85,9 @@ index f3237ec..e75c82d 100644
  import { canvas2d, canvasTexture } from '../craft.js?v=20261116a';
 -import { KIT_SHARED, tintToward } from '../materials.js?v=20261116a';
 +import { KIT_SHARED, tintToward, paintOnFirstUpload } from '../materials.js?v=20261116a';
- 
+
  const matOr = (ctx, name, make) => (ctx.MAT && ctx.MAT[name]) || make();
- 
+
 @@ -13,12 +13,15 @@ let faceMap = null;   // one canvas texture for the page (shared: never disposed
  function faceTexture(THREE) {
    if (faceMap && faceMap.userData.rev === THREE.REVISION) return faceMap;
@@ -236,7 +236,7 @@ index ed91e39..e441123 100644
 -  return field;
 +  return equalize(raw);
  }
- 
+
  /** The coverage threshold of kitCloudAt(), on the CPU (sun occlusion for the post chain). */
 ```
 
@@ -312,6 +312,7 @@ index ed91e39..e441123 100644
    the classic bushes pay too), `yarn` 36, `mountains` 27, `maples` 25,
    `foothill-forest` 20, `path-shoulders` 16, `bamboo-fence` 16 ms …).
 
-With items 1 and 2 applied, the 12-boot medians give a high-tier build of
-1.147 × classic and boot overhead of +363 ms. R66 passes on both tiers. The
-high-tier world-ready ratio of 1.279 × carries forward to `z-final`.
+With items 1 and 2 applied, the solo three-boot batches give high-tier
+build 1.097 × / 1.201 × and boot overhead +333.1 ms / +509.5 ms.
+Both batches pass R66 at both tiers. The high-tier world-ready
+ratios of 1.222 × / 1.367 × carry forward to `z-final`.

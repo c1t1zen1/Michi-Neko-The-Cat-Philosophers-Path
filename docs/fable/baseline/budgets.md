@@ -102,13 +102,14 @@ is unchanged, so the failure blocks the default flip (G-FINAL), not G-V3,
 whose merge ships classic. G-V3 is ticked with this item open.
 
 - [x] **R66: modular world build ≤ 1.25 × classic and boot total ≤ classic
-  + 1,000 ms on medium and high.** b1 fix round 1 (R89) measured **1.059 × /
-  1.147 ×** world build and **+267 / +363 ms** boot total on medium / high.
-  The 96-boot interleave on Chromium/Metal used 12 boots per root, tier and
-  asset set. All 1-minute start loads were 1.60–2.59.
-  See [the lane timing table](../status/b1-build-budget.md#fix-round-1-r89).
-  World ready was **1.203 × / 1.279 ×**. High remains above the separate
-  world-ready target in this table and carries forward to `z-final`.
+  + 1,000 ms on medium and high.** The two solo three-boot batches at
+  `f92b930` measured **1.024 × / 1.057 ×** build and **+218.4 ms / +245.9 ms**
+  boot overhead on medium, **1.097 × / 1.201 ×** build and **+333.1 ms / +509.5 ms**
+  on high. Both batches pass R66 at both tiers.
+  All 24 boot starts had 1-minute loads of 2.26–2.70.
+  See [the lane timing table](../status/b1-build-budget.md#fix-round-2-solo-benchmark).
+  World ready was 1.161 × / 1.199 × (medium) and 1.222 × / 1.367 × (high).
+  Keep those readings alongside the separate world-ready target for `z-final`.
 - **a1-village re-measure (fix round 1, 2026-11-15 13:35–13:39, still OPEN).**
   The same build command (`perf_spots.mjs --tiers medium,high --spots street
   --rounds 1 --frames 20 --warmup 200`), `--boots 3`, two runs, at the lane head
