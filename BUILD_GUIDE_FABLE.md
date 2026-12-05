@@ -687,8 +687,8 @@ Integrator-only. `[ ]` open, `[~]` claimed, `[x]` merged into
   - Operator layout notes (`reports/route-fix-report.md`; the operator's files, recorded, not fixed, not G-R blockers): overlapping stage-2 legs block the camera near s ≈ 1010 and s ≈ 1558 (and s ≈ 1424); mouth 12 (Yasaka) has zero length (s0 = s1 = 1709.47); the debug getter `roofRoad.view` throws under `?finale=1` before the camera is placed (`view.cam.center` undefined, `rooftops/js/game.js:730`); `tools/rooftop_browser_test.mjs:51` asserts 30 residents where the route builds 40.
   - R88: the pocket is disposed on exit (memory back to valley levels); operator may overturn. `RooftopPocket.dispose()` / `RooftopManager.releasePocket()` free the run on every exit (and a half-built or cancelled build); each visit rebuilds it behind the noren, the build starting only after the veil's first frame is on screen. Medium, full GC, before the first visit → after exits 1–3: classic heap 59.5 → 62.8 / 63.3 / 63.5 MB (kept: 328 MB), geometries 434 → 434, textures 118 → 122, programs 108 → 126; modular 105.7 → 109.8 / 110.9 / 111.2 MB (kept: 252 MB), 371 → 372, 123 → 126, 113 → 132. What stays: Michi's own program variants for the run's lights and the shadow pass's depth variants, and valley textures first uploaded during a visit (`reports/r88-pocket-dispose-report.md` in the swarm records).
 - [x] **G-T** Tooling merged; cadJS param edit (key-rock size 1.5, Push to game) changed the ?assets=modular shot (maxDelta 166), restoring kit-overrides.json reverted it (maxDelta 0); catalog 49/49, cadJS 16/16 pass
-- [ ] **G-A** Area polish accepted for all three areas
-- [ ] **G-H** Hero images and README merged
+- [x] **G-A** Area polish accepted provisionally (R82). The Integrator inspected the valley street and paving, the summit meditation seat, and Roof Road pocket and portrait captures. The [solo timing report](docs/fable/swarm/reports/solo-window-2026-12-05.md) records the R66 result, retained timing limits, and the canal draw watch.
+- [x] **G-H** Hero images and README accepted provisionally (R82). The Integrator inspected h1 and the operator's newer hero images. The [h2 re-review](docs/fable/swarm/reviews/h2-readme-rereview-r1.md) approved the corrected tutorial and technical copy. PR #58 merged, 129 relative links passed, and the benchmark wording was refreshed.
 - [ ] **G-FINAL** Fable review passed; operator approves the default flip
 
 ### Lanes
@@ -801,6 +801,13 @@ Integrator-only. `[ ]` open, `[~]` claimed, `[x]` merged into
   - The summit has no true dawn (5.7-6.0 h reads as blue night, 6.4 h as bright day).
   - The summit city shows no window lights at night (only the lantern pairs glow).
   - The Roof Road sandbox has no `?cam=px,py,pz,tx,ty,tz[,fov]` flag (handoff: apply it in `rooftops/js/game.js` after `updateCamera`; no exact patch given, so not applied).
+
+### Board notes (solo timing and provisional acceptance, 2026-12-05)
+
+- At `9d25774`, two solo three-boot interleaves passed R66. Medium world build was 1.038–1.109× classic and High was 1.098–1.116×. Boot overhead was 305–411 ms. World-ready was 1.171–1.251× on Medium and 1.214–1.218× on High, measured separately.
+- Roof-distant-city far retains 6 ms with three solo reads (3.0/3.2/3.9 ms). Roof-machiya, roof-hayashi and the other watch rows passed. R91 sets the roof-okuribi warm limit to 8 ms at each tier from replicated solo full-suite measurements. Post-R91 full contract failure counts: 1/0/0, then 0 in a low-load confirmation. See the [R91 validation](docs/fable/swarm/reports/solo-window-r91-validation.md).
+- At the Roof Road sandbox's 350 m canal spot, High and phase 0.35, modular used 180 draws vs classic 174 in both paired runs, with triangles down from 365,730 to 336,051. Carry this to z-final. R52's four valley spots are verified separately.
+- G-A and G-H are provisional under R82. G-S stays provisional under R59. The final review and explicit operator default decision remain open.
 
 ### Suggested allocation for three workers
 
