@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { makeCollarTexture } from '../../cat_shading.js?v=20261116a';
-import { buildCollarCord, collarMaterials } from './collar.js?v=20261116a';
+import { makeCollarTexture } from '../../cat_shading.js?v=20261205a';
+import { buildCollarCord, collarMaterials } from './collar.js?v=20261205a';
 
 /**
  * Parts only the modular Michi wears (lane c2-michi).

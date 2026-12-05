@@ -1,40 +1,41 @@
-import { duskEyeShine } from './characters/behaviour/dusk.js?v=20261116a';
+import { duskEyeShine } from './characters/behaviour/dusk.js?v=20261205a';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { AOPass, AtmospherePass, GradeOutputShader } from './postfx.js?v=20261116a';
-import { Player } from './player.js?v=20261116a';
-import { Countryside } from './countryside.js?v=20261116a';
-import { Sky } from './sky.js?v=20261116a';
-import { Vegetation } from './vegetation.js?v=20261116a';
-import { Particles } from './particles.js?v=20261116a';
-import { AmbientLife } from './ambient_life.js?v=20261116a';
-import { Controls } from './controls.js?v=20261116a';
-import { UI } from './ui.js?v=20261116a';
-import { NPC } from './npc.js?v=20261116a';
-import { Dialogue } from './dialogue.js?v=20261116a';
-import { QuestManager } from './quest.js?v=20261116a';
-import { AudioManager } from './audio.js?v=20261116a';
-import { ProgressionManager } from './progression.js?v=20261116a';
-import { ContextActionManager } from './context_actions.js?v=20261116a';
-import { InteriorManager } from './interior.js?v=20261116a';
-import { SaveManager } from './save.js?v=20261116a';
-import { ScentTrail } from './scent.js?v=20261116a';
-import { SettingsManager } from './settings.js?v=20261116a';
-import { isDiscreteGPU } from './settings.js?v=20261116a';
-import { MenuSystem } from './menus.js?v=20261116a';
-import { WaypointSystem, Compass } from './waypoints.js?v=20261116a';
-import { MusicDirector } from './music.js?v=20261116a';
-import { SummitManager } from './mountaintop.js?v=20261116a';
-import { RooftopManager } from './rooftops/manager.js?v=20261116a';
-import { catRimUniforms } from './cat.js?v=20261116a';
-import { chunkSceneInstances } from './instanced_chunks.js?v=20261116a';
-import { setFoliageDetail } from './foliage.js?v=20261116a';
-import { applyCadOverrides } from './cad_overrides.js?v=20261116a';
-import { HiddenPlaces } from './hidden_places.js?v=20261116a';
-import { AssetRuntime } from './kit/runtime.js?v=20261116a';
+import { AOPass, AtmospherePass, GradeOutputShader } from './postfx.js?v=20261205a';
+import { Player } from './player.js?v=20261205a';
+import { Countryside } from './countryside.js?v=20261205a';
+import { Sky } from './sky.js?v=20261205a';
+import { Vegetation } from './vegetation.js?v=20261205a';
+import { Particles } from './particles.js?v=20261205a';
+import { AmbientLife } from './ambient_life.js?v=20261205a';
+import { Controls } from './controls.js?v=20261205a';
+import { UI } from './ui.js?v=20261205a';
+import { NPC } from './npc.js?v=20261205a';
+import { Dialogue } from './dialogue.js?v=20261205a';
+import { QuestManager } from './quest.js?v=20261205a';
+import { AudioManager } from './audio.js?v=20261205a';
+import { ProgressionManager } from './progression.js?v=20261205a';
+import { ContextActionManager } from './context_actions.js?v=20261205a';
+import { InteriorManager } from './interior.js?v=20261205a';
+import { SaveManager } from './save.js?v=20261205a';
+import { ScentTrail } from './scent.js?v=20261205a';
+import { SettingsManager } from './settings.js?v=20261205a';
+import { isDiscreteGPU } from './settings.js?v=20261205a';
+import { warmFirstFrame } from './first_frame.js?v=20261205a';
+import { MenuSystem } from './menus.js?v=20261205a';
+import { WaypointSystem, Compass } from './waypoints.js?v=20261205a';
+import { MusicDirector } from './music.js?v=20261205a';
+import { SummitManager } from './mountaintop.js?v=20261205a';
+import { RooftopManager } from './rooftops/manager.js?v=20261205a';
+import { catRimUniforms } from './cat.js?v=20261205a';
+import { chunkSceneInstances } from './instanced_chunks.js?v=20261205a';
+import { setFoliageDetail } from './foliage.js?v=20261205a';
+import { applyCadOverrides } from './cad_overrides.js?v=20261205a';
+import { HiddenPlaces } from './hidden_places.js?v=20261205a';
+import { AssetRuntime } from './kit/runtime.js?v=20261205a';
 
 const AUTOSTART_KEY = 'catwalk_autostart';
 
@@ -261,7 +262,7 @@ class Game {
         last[ev] = now;
         if (pack === null && ev !== 'shrine.bell.ring' && ev !== 'nest.settle') {
           // the first pack sound loads the pack, then plays if it arrives within 0.4 s
-          if (!waiting) waiting = import('./kit/sfx_pack.js?v=20261116a').then((m) => { pack = m; }, () => { pack = false; });
+          if (!waiting) waiting = import('./kit/sfx_pack.js?v=20261205a').then((m) => { pack = m; }, () => { pack = false; });
           waiting.then(() => { if (pack && a.ctx.currentTime - now < 0.4) play(ev, gain, ambient); });
           return;
         }
@@ -278,7 +279,16 @@ class Game {
     this.resolvedQuality = this.settings.resolveQuality();
     this.assets.setQuality(this.resolvedQuality);
     await this.assets.preload();
+    // z-final I2: the kit's work beside the build (the ground's layer worker)
+    // starts before the long synchronous build (a worker cannot start while
+    // this thread is busy) and lands before the first frame, so that frame
+    // draws what it always drew (both at once on classic); the warm-up then
+    // links the first frame's programs while its textures paint and upload.
+    if (this.assets.started) await this.assets.started();
     this.assembleWorld();
+    if (this.assets.settled) await this.assets.settled();
+    warmFirstFrame(this.renderer, this.scene, this.camera);
+    this.loop();
     this.started = true;
     return this;
   }
@@ -596,8 +606,7 @@ class Game {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.saveIfPlaying();
     });
-
-    this.loop();
+    // init() starts the loop once the kit's background work has landed.
   }
 
   supportsWebGL2() {

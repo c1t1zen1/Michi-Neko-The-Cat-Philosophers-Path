@@ -60,11 +60,11 @@
 import {
   TIERS, isAssetDefinition, isAssetInstance as isInstanceShape, validateInstance,
   resolveParams, groupName, partName, bandFor, tierFor, clampTier, emptyFootprint, AssetContractError
-} from './contract.js?v=20261116a';
-import { assetRng } from './rng.js?v=20261116a';
-import { createKitAudio } from './audio.js?v=20261116a';
+} from './contract.js?v=20261205a';
+import { assetRng } from './rng.js?v=20261205a';
+import { createKitAudio } from './audio.js?v=20261205a';
 
-export { isAssetInstance } from './contract.js?v=20261116a';
+export { isAssetInstance } from './contract.js?v=20261205a';
 
 export const ASSET_SETS = Object.freeze(['classic', 'modular', 'auto']);
 // Resolved against this module, not the document, so tools/ and labs pages
@@ -297,6 +297,23 @@ export class AssetRuntime {
     this.loaded = true;
   }
 
+  /**
+   * The kit's work running beside the world build (the ground's layer worker,
+   * z-final I2): started() resolves once it runs (Game.init() awaits it before
+   * the build, since a worker cannot start while the page's thread is busy),
+   * settled() once it has landed (awaited before the first frame). Each waits
+   * at most `capMs`. At once on classic, or with nothing pending. Never rejects.
+   */
+  started(capMs = 250) { return this._beside('started', capMs); }
+  settled(capMs = 4000) { return this._beside('settled', capMs); }
+  _beside(which, capMs) {
+    const km = this.kitMaterials;
+    if (!km || typeof km[which] !== 'function') return Promise.resolve();
+    let timer;
+    const cap = new Promise((resolve) => { timer = setTimeout(resolve, capMs); });
+    return Promise.race([Promise.resolve(km[which]()).catch(() => {}), cap]).then(() => clearTimeout(timer));
+  }
+
   async _loadOverrides() {
     try {
       let doc;
@@ -371,6 +388,8 @@ export class AssetRuntime {
       has: (id) => runtime.has(id),
       needsKit: () => runtime.needsKit(),
       preload: () => runtime.preload(),
+      started: () => runtime.started(),
+      settled: () => runtime.settled(),
       dispose: (instance) => (instance ? runtime.dispose(instance) : view.instances.slice().forEach((i) => i.dispose())),
       tierFor: (layout, def) => runtime.tierFor(layout, def),
       summary: () => runtime.summary()
@@ -518,12 +537,12 @@ function disposeTree(root) {
 }
 
 async function defaultFamilies() {
-  const mod = await import('./index.js?v=20261116a');
+  const mod = await import('./index.js?v=20261205a');
   return mod.FAMILIES || {};
 }
 
 async function defaultMaterials() {
-  const mod = await import('./materials.js?v=20261116a');
+  const mod = await import('./materials.js?v=20261205a');
   return new mod.KitMaterials();
 }
 
@@ -550,6 +569,8 @@ export const CLASSIC_ASSETS = Object.freeze({
   has() { return false; },
   needsKit() { return false; },
   preload: async () => {},
+  started: async () => {},
+  settled: async () => {},
   dispose() {},
   tierFor() { return 'far'; },
   summary() { return { chosen: 'classic', set: 'classic', explicit: false, quality: 'medium', swaps: {}, loaded: false, families: {}, assets: [], instances: 0, problems: [] }; }

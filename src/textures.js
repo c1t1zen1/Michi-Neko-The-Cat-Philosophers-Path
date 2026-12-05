@@ -1,4 +1,5 @@
 ﻿import * as THREE from 'three';
+import { hash2, smooth, valueNoise, fbm, makeCanvas, fieldToCanvas, mix3, groundField } from './texture_fields.js?v=20261205a';
 
 /**
  * Procedural material library.
@@ -12,42 +13,11 @@
  */
 
 // ---------------------------------------------------------------------------
-// Noise helpers
+// Noise helpers (hash2, valueNoise, fbm and the canvas plumbing live in
+// texture_fields.js, which has no three.js, so a worker can paint with them)
 // ---------------------------------------------------------------------------
 
-function hash2(x, y, seed = 0) {
-  let h = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}
-
-function smooth(t) { return t * t * (3 - 2 * t); }
-
-/** Tileable value noise on a `period` lattice. */
-function valueNoise(x, y, period, seed = 0) {
-  const xi = Math.floor(x), yi = Math.floor(y);
-  const xf = x - xi, yf = y - yi;
-  const u = smooth(xf), v = smooth(yf);
-  const p = period;
-  const a = hash2(((xi % p) + p) % p, ((yi % p) + p) % p, seed);
-  const b = hash2((((xi + 1) % p) + p) % p, ((yi % p) + p) % p, seed);
-  const c = hash2(((xi % p) + p) % p, (((yi + 1) % p) + p) % p, seed);
-  const d = hash2((((xi + 1) % p) + p) % p, (((yi + 1) % p) + p) % p, seed);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
-
-/** Tileable fractal noise in [0,1]. `scale` = lattice cells across the tile. */
-export function fbm(u, v, scale, octaves = 4, seed = 0, gain = 0.5) {
-  let amp = 1, sum = 0, norm = 0, freq = scale;
-  for (let o = 0; o < octaves; o++) {
-    sum += valueNoise(u * freq, v * freq, freq, seed + o * 17) * amp;
-    norm += amp;
-    amp *= gain;
-    freq *= 2;
-  }
-  return sum / norm;
-}
+export { fbm };
 
 /**
  * A tileable fbm field sampled through a lookup grid.
@@ -101,13 +71,6 @@ export function worldNoise(x, z, scale = 0.05, octaves = 4, seed = 0) {
 // Canvas / texture plumbing
 // ---------------------------------------------------------------------------
 
-function makeCanvas(size) {
-  const c = document.createElement('canvas');
-  c.width = size;
-  c.height = size;
-  return c;
-}
-
 function finishTexture(canvas, { repeat = [1, 1], srgb = true, aniso = 8 } = {}) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -115,27 +78,6 @@ function finishTexture(canvas, { repeat = [1, 1], srgb = true, aniso = 8 } = {})
   if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = aniso;
   return tex;
-}
-
-/** Write an RGB float field (0..1) into a canvas. */
-function fieldToCanvas(size, rgbFn) {
-  const canvas = makeCanvas(size);
-  const ctx = canvas.getContext('2d');
-  const img = ctx.createImageData(size, size);
-  const d = img.data;
-  const out = [0, 0, 0];
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      rgbFn(x, y, out);
-      const i = (y * size + x) * 4;
-      d[i] = Math.max(0, Math.min(255, out[0] * 255)) | 0;
-      d[i + 1] = Math.max(0, Math.min(255, out[1] * 255)) | 0;
-      d[i + 2] = Math.max(0, Math.min(255, out[2] * 255)) | 0;
-      d[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  return canvas;
 }
 
 /**
@@ -169,13 +111,6 @@ function heightToNormal(height, size, strength = 2.0, repeat = [1, 1]) {
 
 function hexToRgb(hex) {
   return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
-}
-
-function mix3(a, b, t, out) {
-  out[0] = a[0] + (b[0] - a[0]) * t;
-  out[1] = a[1] + (b[1] - a[1]) * t;
-  out[2] = a[2] + (b[2] - a[2]) * t;
-  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -575,26 +510,7 @@ export function stoneTextures(color = 0x8d8d86, seed = 5) {
 /** Meadow floor: layered moss and grass detail that tiles under the blade instances. */
 export function groundTextures(seed = 6) {
   return cached('ground' + seed, () => {
-    const size = 512;
-    const height = new Float32Array(size * size);
-    const moss = [0.30, 0.45, 0.21];
-    const grass = [0.45, 0.60, 0.29];
-    const light = [0.60, 0.72, 0.36];
-    const earth = [0.46, 0.37, 0.24];
-    const out = [0, 0, 0];
-    const canvas = fieldToCanvas(size, (x, y, o) => {
-      const u = x / size, v = y / size;
-      const macro = fbm(u, v, 3, 4, seed);
-      const clump = fbm(u, v, 12, 3, seed + 2);
-      const blades = fbm(u + macro * 0.05, v, 90, 2, seed + 4);
-      const bare = Math.max(0, fbm(u, v, 5, 3, seed + 9) - 0.7) * 3;
-      height[y * size + x] = clump * 0.5 + blades * 0.5;
-      mix3(moss, grass, smooth(clump), out);
-      mix3(out, light, Math.max(0, blades - 0.55) * 1.6, out);
-      mix3(out, earth, Math.min(1, bare), out);
-      const shade = 0.92 + (macro - 0.5) * 0.22;
-      o[0] = out[0] * shade; o[1] = out[1] * shade; o[2] = out[2] * shade;
-    });
+    const { canvas, height, size } = groundField(seed);
     return {
       map: finishTexture(canvas, { repeat: [40, 40], aniso: 16 }),
       normalMap: heightToNormal(height, size, 1.5, [40, 40])

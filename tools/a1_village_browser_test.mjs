@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 // Browser checks for the a1-village changes that need the real three.js or the
 // running game (the Node units are tools/a1_village_test.mjs):
-//   1. the fence bake (src/kit/fences/culm.js bake) equals the original baker,
+//   1. the fence bake (src/kit/shared/fences/culm.js bake) equals the original baker,
 //      geo.clone().applyMatrix4() per copy merged by mergeGeometries() (the
 //      oracle, kept here), byte for byte: attributes, index type, userData,
 //      groups, bounds, on culm and knot geometries of every tier;
 //   2. the kit sound sink (src/main.js): a pack sound plays for a near event,
 //      not for one 300 m away, not twice within its gap, lantern kindles at
 //      most one per 0.15 s, nothing while paused, nothing on a ?shot=1 boot;
-//   3. the kit prefetch (src/bootstrap.js): saved settings modular + high
-//      start the kit download before the runtime's preload fetches
-//      kit-overrides.json; classic and a saved low quality download no family.
+//   3. the kit prefetch (src/bootstrap.js): a picked modular set, or the
+//      default 'auto' (§16 X.2), on a saved high quality starts the kit
+//      download before the runtime's preload fetches kit-overrides.json; a
+//      pre-flip save (classic never picked) follows the default; a picked
+//      classic set and a saved low quality download no family.
 //
 //   node tools/a1_village_browser_test.mjs        (needs PLAYWRIGHT_MODULE; ~1 min on Metal)
 import { fileURLToPath } from 'node:url';
@@ -30,7 +32,7 @@ const check = (name, ok, detail = '') => { if (ok) passed++; else failed++; cons
     const r = await s.page.evaluate(async (tag) => {
       const THREE = await import('three');
       const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
-      const { bake, culmGeometry, knotGeometry } = await import(`/src/kit/fences/culm.js?v=${tag}`);
+      const { bake, culmGeometry, knotGeometry } = await import(`/src/kit/shared/fences/culm.js?v=${tag}`);
       // the oracle: the baker as it was before a1-village (src/kit/fences/culm.js at 98c3a61)
       const bakeReference = (geo, objs, tints = null) => {
         const parts = objs.map((o, i) => {
@@ -148,18 +150,32 @@ const boot = async (settings, query = '') => {
   } finally { await s.close(); }
 };
 {
-  const m = await boot({ assetSet: 'modular', quality: 'high' });
-  const index = m.reqs.find((e) => e.name === 'src/kit/index.js'), over = m.reqs.find((e) => e.name.includes('kit-overrides.json'));
-  const fams = m.reqs.filter((e) => /^src\/kit\/[a-z]+\/index\.js$/.test(e.name));
-  const early = fams.filter((e) => over && e.start < over.start).length;
-  check('saved modular + high: the kit index and every family are requested before preload fetches kit-overrides.json',
-    m.set === 'modular' && index && over && index.start < over.start && fams.length >= 20 && early === fams.length,
-    index && over ? `index at ${index.start.toFixed(0)} ms, ${early}/${fams.length} families before kit-overrides.json at ${over.start.toFixed(0)} ms` : JSON.stringify(m.reqs.slice(0, 4)));
-  const c = await boot(null);
-  check('classic default: no kit family, index or materials module requested', c.set === 'classic' && c.reqs.length === 0, JSON.stringify(c.reqs));
-  const low = await boot({ assetSet: 'modular', quality: 'low' });
-  check('saved modular + low: no kit family requested (the low lock)', low.set === 'classic' && !low.reqs.some((e) => /index\.js|materials\.js/.test(e.name)), JSON.stringify(low.reqs));
-  check('no page errors (prefetch boots)', [...m.errors, ...c.errors, ...low.errors].length === 0);
+  // the kit index and every family requested before preload fetches kit-overrides.json
+  const early = (m) => {
+    const index = m.reqs.find((e) => e.name === 'src/kit/index.js'), over = m.reqs.find((e) => e.name.includes('kit-overrides.json'));
+    const fams = m.reqs.filter((e) => /^src\/kit\/[a-z]+\/index\.js$/.test(e.name));
+    const n = fams.filter((e) => over && e.start < over.start).length;
+    return { ok: m.set === 'modular' && index && over && index.start < over.start && fams.length >= 20 && n === fams.length,
+      detail: index && over ? `index at ${index.start.toFixed(0)} ms, ${n}/${fams.length} families before kit-overrides.json at ${over.start.toFixed(0)} ms` : JSON.stringify(m.reqs.slice(0, 4)) };
+  };
+  const noKit = (m) => m.set === 'classic' && !m.reqs.some((e) => /index\.js|materials\.js/.test(e.name));
+  const m = await boot({ assetSet: 'modular', assetSetChosen: true, quality: 'high' });
+  const em = early(m);
+  check('picked modular + high: the kit index and every family are requested before preload fetches kit-overrides.json', em.ok, em.detail);
+  // since the flip (§16 X.2) the default is 'auto': modular on a saved high quality, prefetched the same way
+  const d = await boot({ quality: 'high' });
+  const ed = early(d);
+  check('default (auto) + high: modular, prefetched like a picked modular', ed.ok, ed.detail);
+  // a save from before the flip carried assetSet: 'classic' as a default nobody picked: the default decides
+  const pre = await boot({ assetSet: 'classic', quality: 'high' });
+  check('pre-flip save (classic never picked) + high: follows the default (modular)', pre.set === 'modular', pre.set);
+  const c = await boot({ assetSet: 'classic', assetSetChosen: true, quality: 'high' });
+  check('picked classic: no kit family, index or materials module requested', c.set === 'classic' && c.reqs.length === 0, JSON.stringify(c.reqs));
+  const low = await boot({ assetSet: 'modular', assetSetChosen: true, quality: 'low' });
+  check('picked modular + low: no kit family requested (the low lock)', noKit(low), JSON.stringify(low.reqs));
+  const dlow = await boot({ quality: 'low' });
+  check('default (auto) + low: classic, no kit family requested', noKit(dlow), JSON.stringify(dlow.reqs));
+  check('no page errors (prefetch boots)', [m, d, pre, c, low, dlow].flatMap((x) => x.errors).length === 0);
 }
 
 console.log(`\na1-village browser checks: ${passed} passed, ${failed} failed`);

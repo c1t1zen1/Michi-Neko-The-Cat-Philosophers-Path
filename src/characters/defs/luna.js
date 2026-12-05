@@ -1,4 +1,4 @@
-import { villagerDef } from './villager.js?v=20261116a';
+import { villagerDef } from './villager.js?v=20261205a';
 
 /** Luna: silver smoke-grey, slender, dignified and tidy. Grooms and sits, greets with a slow blink. */
 export const LUNA = villagerDef({

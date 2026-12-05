@@ -1,6 +1,6 @@
 ﻿import * as THREE from 'three';
-import { CLASSIC_ASSETS, isAssetInstance, scopeAssets } from './kit/runtime.js?v=20261116a';
-import { KIT_TABLES } from './countryside.js?v=20261116a';
+import { CLASSIC_ASSETS, isAssetInstance, scopeAssets } from './kit/runtime.js?v=20261205a';
+import { KIT_TABLES } from './countryside.js?v=20261205a';
 
 // Asset routing (BUILD_GUIDE_FABLE §3.4, Integrator rulings R12 / R18): each
 // system runs a layout step (its Math.random() spawn draws, in the original
@@ -53,7 +53,7 @@ export class Particles {
 
   /**
    * How much of their motion kit weather keeps: CALM (0.3) while the comfort
-   * setting is on (Game.applyComfort() toggles body.reduce-motion), else 1. The kit twin is reducedMotion()/CALM in kit/weather/sprites.js (not imported here: classic must not load the kit).
+   * setting is on (Game.applyComfort() toggles body.reduce-motion), else 1. The kit twin is reducedMotion()/CALM in kit/shared/weather/sprites.js (not imported here: classic must not load the kit).
    * Classic systems never read it.
    */
   motionScale() {

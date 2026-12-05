@@ -245,6 +245,37 @@ test('runtime resolves the set per id: swap > low-quality rule > override > glob
   assert.equal(auto.set, 'modular');
 });
 
+test('assetSet: the default decides until the player picks a set, so the flip and its rollback reach every other save (§16 X.2, X.4)', async () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+  try {
+    const { SettingsManager, savedAssetSet } = await import(`../src/settings.js?v=${TAG}`);
+    const KEY = 'catwalk_settings_v1';
+    // a fresh player: the default
+    assert.equal(new SettingsManager().values.assetSet, 'auto');
+    // a save from before the flip carried the old default, never picked: the default wins
+    store.set(KEY, JSON.stringify({ quality: 'high', assetSet: 'classic' }));
+    assert.equal(new SettingsManager().values.assetSet, 'auto');
+    assert.equal(savedAssetSet({ quality: 'high', assetSet: 'classic' }), 'auto');
+    // changing another setting does not write the set down
+    const s = new SettingsManager();
+    s.set('music', 40);
+    assert.equal('assetSet' in JSON.parse(store.get(KEY)), false, 'an unpicked set is not saved');
+    // picking one in the menu does, and it then wins over the default
+    s.set('assetSet', 'classic');
+    const saved = JSON.parse(store.get(KEY));
+    assert.deepEqual([saved.assetSet, saved.assetSetChosen], ['classic', true]);
+    assert.equal(new SettingsManager().values.assetSet, 'classic');
+    assert.equal(savedAssetSet(saved), 'classic');
+    // bootstrap's prefetch reads the set through the same rule, not a copy of the default
+    const boot = readFileSync(join(ROOT, 'src', 'bootstrap.js'), 'utf8');
+    assert.match(boot, /savedAssetSet\(saved\)/);
+    assert.doesNotMatch(boot, /saved\.assetSet\b/);
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
 test('preload: classic default imports nothing and fetches nothing', async () => {
   let families = 0, materials = 0, fetched = 0;
   const rt = new AssetRuntime({
@@ -683,6 +714,38 @@ export const things = [
       /FAIL .*enum param 'finish' default 'gold' is not in options/,
       /FAIL .*\.\.\/contract\.js\?v=stale0 must carry \?v=/
     ]) assert.match(out, expect, out);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('kit_check keeps families independent: a family may import src/kit/shared/, never another family; shared never imports a family (z-final I1)', () => {
+  const root = fixtureRoot();
+  try {
+    const kit = join(root, 'src', 'kit');
+    for (const d of ['shrine', 'clearing', join('shared', 'stone')]) mkdirSync(join(kit, d), { recursive: true });
+    writeFileSync(join(kit, 'shared', 'stone', 'lamp.js'), `export const lamp = 1;\n`);
+    writeFileSync(join(kit, 'shrine', 'index.js'), `import { defineAsset } from '../contract.js?v=${TAG}';
+import { lamp } from '../shared/stone/lamp.js?v=${TAG}';
+export const assets = [defineAsset({ id: 'torii', family: 'shrine', build() { return lamp; } })];
+`);
+    writeFileSync(join(kit, 'clearing', 'index.js'), `export const assets = [];\n`);
+    writeFileSync(join(kit, 'index.js'), generateIndex(root).text);
+    let r = runCheck(root);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /OK   src\/kit\/shared\/ is shared code, not a family/);
+    assert.doesNotMatch(r.stdout, /^FAIL/m);
+    // a family importing another family's folder fails
+    writeFileSync(join(kit, 'clearing', 'index.js'), `import { assets as gates } from '../shrine/index.js?v=${TAG}';\nexport const assets = [];\n`);
+    // shared code importing a family fails too
+    writeFileSync(join(kit, 'shared', 'stone', 'lamp.js'), `import { assets } from '../../shrine/index.js?v=${TAG}';\nexport const lamp = 1;\n`);
+    // shared/ with an index.js would turn it into a family
+    writeFileSync(join(kit, 'shared', 'index.js'), `export const assets = [];\n`);
+    r = runCheck(root);
+    assert.equal(r.status, 1);
+    for (const expect of [
+      /FAIL src\/kit\/clearing\/index\.js: the clearing family imports the shrine family/,
+      /FAIL src\/kit\/shared\/stone\/lamp\.js: shared code imports the shrine family/,
+      /FAIL src\/kit\/shared\/ must not have an index\.js/
+    ]) assert.match(r.stdout, expect, r.stdout);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

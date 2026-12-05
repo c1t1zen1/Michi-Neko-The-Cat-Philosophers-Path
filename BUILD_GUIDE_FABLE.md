@@ -18,13 +18,13 @@ status file, never here (§4.4). The Integrator ticks the master board.
 
 Start here, then the master board (§6). Rulings and evidence live in [the swarm records](docs/fable/swarm/README.md).
 
-**Branches:** `origin/main` is `c25fe96`, the exact candidate reviewed in [z-final](docs/FABLE_REVIEW_2026-12-05.md). Classic remains the default; no default flip has been made. The report is merged to integration via PR #76.
+**Branches:** `main` and `fable/integration` carry the default flip (lane `flip`, 2026-12-05, operator-directed; [status](docs/fable/status/flip.md)). The asset-set default is `'auto'`: classic on Low quality, modular on Medium and High. Settings → Asset Set picks Auto / Classic / Modular. Cache tag `20261205a`. The z-final review ([report](docs/FABLE_REVIEW_2026-12-05.md), PR #76) reviewed `c25fe96`, the classic candidate before the flip.
 
-**Gates:** G-P0, G-F, G-V1–V3, G-C, G-T and G-R are done. G-S remains provisional (R59); G-A and G-H remain provisionally accepted (R82). The z-final review is complete: classic release GO on exact `c25fe96`; default flip NO-GO. G-FINAL remains unticked: the flip requires explicit operator approval and the review's open findings must be resolved or explicitly decided.
+**Gates:** G-P0, G-F, G-V1–V3, G-C, G-T and G-R are done. G-S remains provisional (R59); G-A and G-H remain provisionally accepted (R82). The z-final review is complete: classic release GO on exact `c25fe96`; default flip NO-GO on findings I1–I3. Lane `flip` resolved I1, did not reproduce I3, and sped up I2. For the residual on high it recorded an explicit §2 budget decision. The operator directed the flip. G-FINAL is ticked on that basis; no independent re-review followed.
 
-**Flip follow-up:** The lantern family dependency cascade remains open; High world-ready measured 1.297× against 1.25×; the Medium river and High shrine frame-time overruns need repeat measurements. R66 build and boot passed on both tiers. See the [final report](docs/FABLE_REVIEW_2026-12-05.md) for scope, evidence and other findings.
+**Flip follow-up:** I1 is fixed: a missing family now falls back alone, because shared modules live in `src/kit/shared/` and `kit_check` enforces it. I3 is not reproduced: every modular valley spot is inside its frame, draw and triangle bars on Medium and High. I2: the first frame is warmed and the ground layers paint in a worker. Medium world ready is 1.13–1.18 × classic. High is 1.24–1.31 ×, which straddles 1.25 ×. That residual is accepted by an explicit §2 decision that the operator may overturn (budgets.md §2). R66 build and boot pass on both tiers. Details: [lane status](docs/fable/status/flip.md). Rollback (§16 X.4) is `assetSet: 'auto'` → `'classic'` in `src/settings.js`.
 
-**Next:** Address or explicitly decide the modular findings and repeat the necessary review before any default flip. The operator retains the area and hero acceptance decisions and the to-dos below.
+**Next:** Watch the flipped default on real devices; phones and low-end GPUs are still untested. The next I2 lever is to move the kit textures still painted at first upload into the worker. The operator retains the area and hero acceptance decisions, the §2 decision above, and the to-dos below.
 
 **Open items to carry** (details in §6 "Open for z-final" and the G-R notes):
 - Deferred kit ids (classic): `r2` part c (bridge, corner house, roji, balconies, zushi, alley pockets/routes, street, ground); `r3`
@@ -662,7 +662,7 @@ Integrator-only. `[ ]` open, `[~]` claimed, `[x]` merged into
 - [x] **G-T** Tooling merged; cadJS param edit (key-rock size 1.5, Push to game) changed the ?assets=modular shot (maxDelta 166), restoring kit-overrides.json reverted it (maxDelta 0); catalog 49/49, cadJS 16/16 pass
 - [x] **G-A** Area polish accepted provisionally (R82). The Integrator inspected the valley street and paving, the summit meditation seat, and Roof Road pocket and portrait captures. The [solo timing report](docs/fable/swarm/reports/solo-window-2026-12-05.md) records the R66 result, retained timing limits, and the canal draw watch.
 - [x] **G-H** Hero images and README accepted provisionally (R82). The Integrator inspected h1 and the operator's newer hero images. The [h2 re-review](docs/fable/swarm/reviews/h2-readme-rereview-r1.md) approved the corrected tutorial and technical copy. PR #58 merged, 129 relative links passed, and the benchmark wording was refreshed.
-- [ ] **G-FINAL** Fable review passed; operator approves the default flip
+- [x] **G-FINAL** Fable review passed; operator approves the default flip. Ticked 2026-12-05 by lane `flip` on the operator's instruction to fix the z-final findings and flip. I1 is fixed and I3 is not reproduced. I2's high-tier world-ready residual (1.24–1.31 × against 1.25 ×) is accepted by an explicit §2 decision that the operator may overturn. No independent re-review followed the fixes ([status](docs/fable/status/flip.md)).
 
 ### Lanes
 
@@ -716,6 +716,7 @@ Integrator-only. `[ ]` open, `[~]` claimed, `[x]` merged into
 | 8 | `h1-hero` | Hero capture tool and shots | G-A | [x] merged (PR #56) |
 | 8 | `h2-readme` | README and docs rewrite | h1 | [x] merged (PR #58); G-A and G-H provisionally accepted (R82) |
 | 9 | `z-final` | Fable review and test | G-H | [x] review complete (PR #76): classic GO at `c25fe96`; flip NO-GO |
+| 9 | `flip` | z-final I1–I3, then the default flip (§16 X.1–X.4) | z-final, operator | [x] 2026-12-05: I1 fixed, I3 not reproduced, I2 faster with a §2 decision for high; default `'auto'`; tag `20261205a` ([status](docs/fable/status/flip.md)) |
 
 ### Board note (b1 build budget, 2026-12-05)
 
@@ -1401,37 +1402,46 @@ to something merged.
 
 ### Lane `z-final` (Fable)
 
-- [ ] Z.1 Fresh clone of `fable/integration`. Run the entire verification
+- [x] Z.1 Fresh clone of `fable/integration`. Run the entire verification
       matrix. Record real output.
-- [ ] Z.2 Classic regression: footprint golden empty; all Phase 0 captures
+- [x] Z.2 Classic regression: footprint golden empty; all Phase 0 captures
       reproduced on `?assets=classic`; headless full boot clean.
-- [ ] Z.3 Modular: headless full boot clean; contract suite green for every
+- [x] Z.3 Modular: headless full boot clean; contract suite green for every
       registered asset at every tier; no console errors or shader failures
       across the three areas.
-- [ ] Z.4 Fallback drill: delete one family folder locally, confirm the game
+- [x] Z.4 Fallback drill: delete one family folder locally, confirm the game
       runs with classic assets for that family and one warning; restore.
       Corrupt `kit-overrides.json`, confirm it is ignored.
-- [ ] Z.5 Save drill: a save made on `main` before this project loads on
+- [x] Z.5 Save drill: a save made on `main` before this project loads on
       both sets; a save made on modular loads on classic.
-- [ ] Z.6 Performance: the four valley spots, the meditation seat, three
+- [x] Z.6 Performance: the four valley spots, the meditation seat, three
       Roof Road mouths, on all three tiers, against budgets.
-- [ ] Z.7 Code review of every hot-file diff since Phase 0 and a sample of
+- [x] Z.7 Code review of every hot-file diff since Phase 0 and a sample of
       at least one asset per family against AAA-1…10.
-- [ ] Z.8 Inventory truth: `labs/ASSET_COVERAGE.md` regenerated; every
+- [x] Z.8 Inventory truth: `labs/ASSET_COVERAGE.md` regenerated; every
       "shipped" claim in the README matches the inventory.
-- [ ] Z.9 Write `docs/FABLE_REVIEW_<date>.md`: findings ranked, what was
+- [x] Z.9 Write `docs/FABLE_REVIEW_<date>.md`: findings ranked, what was
       tested and how, what was not tested (phones, low-end GPUs, listening
       tests), and a go / no-go for the flip.
+- Z.1–Z.9 were done by the z-final review ([report](docs/FABLE_REVIEW_2026-12-05.md)).
+  Lane `flip` repeated Z.4 (the lantern drill) and the Z.6 valley spots after
+  its fixes ([status](docs/fable/status/flip.md)).
 
 ### The default flip (operator approval required)
 
-- [ ] X.1 Settings menu: "Asset set: Auto / Classic / Modular".
-- [ ] X.2 Default `assetSet` becomes `'auto'`: classic on `low`, modular
+- [x] X.1 Settings menu: "Asset set: Auto / Classic / Modular". It takes
+      effect on the next load (`bbaa761`).
+- [x] X.2 Default `assetSet` becomes `'auto'`: classic on `low`, modular
       otherwise. The governor may drop a struggling device back to classic
-      at the next load, never mid-session.
-- [ ] X.3 Bump the cache tag; merge `fable/integration` into `main`; watch
-      the live site.
-- [ ] X.4 Rollback is one line: default back to `'classic'`.
+      at the next load, never mid-session. (The default is done. The optional
+      governor step is not built: today only a device that resolves to `low`
+      gets classic.)
+- [x] X.3 Bump the cache tag; merge `fable/integration` into `main`; watch
+      the live site. (Tag `20261205a`, `f0f54d5`; merged 2026-12-05.)
+- [x] X.4 Rollback is one line: default back to `'classic'`. A saved
+      `assetSet` counts only once the player picks it in the menu
+      (`assetSetChosen`), so pre-flip saves follow the default and that one
+      line reaches everyone who never chose.
 
 ### Retiring classic (not part of this project)
 

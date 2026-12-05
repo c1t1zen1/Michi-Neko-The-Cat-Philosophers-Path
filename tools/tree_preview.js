@@ -15,13 +15,13 @@
 // &perf=1 (build timings and leaf counts in the corner), &time=/&wind=
 // (freeze the canopy wind at a moment / strength).
 import * as THREE from 'three';
-import { Vegetation } from '../src/vegetation.js?v=20261116a';
-import { Countryside } from '../src/countryside.js?v=20261116a';
-import { chunkSceneInstances } from '../src/instanced_chunks.js?v=20261116a';
+import { Vegetation } from '../src/vegetation.js?v=20261205a';
+import { Countryside } from '../src/countryside.js?v=20261205a';
+import { chunkSceneInstances } from '../src/instanced_chunks.js?v=20261205a';
 import {
   foliageUniforms, buildCanopy, createFoliageMaterial, createFoliageDepthMaterial, leafCardTexture,
   leafSprayTexture, leafMassTexture
-} from '../src/foliage.js?v=20261116a';
+} from '../src/foliage.js?v=20261205a';
 
 function mulberry32(a) {
   return function() {

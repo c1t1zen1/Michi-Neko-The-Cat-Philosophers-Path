@@ -23,8 +23,8 @@ import * as THREE from 'three';
 import {
   stoneTextures, woodTextures, lacquerTextures, strawTextures, metalTextures, plasterTextures,
   kawaraTextures, barkTextures, texturedMaterial
-} from '../textures.js?v=20261116a';
-import { rng, canvas2d, canvasTexture } from './craft.js?v=20261116a';
+} from '../textures.js?v=20261205a';
+import { rng, canvas2d, canvasTexture } from './craft.js?v=20261205a';
 
 /* ---------------------------------------------------------- GLSL chunks --- */
 
@@ -251,6 +251,28 @@ export function deferredTextured(paint, opts = {}, make = texturedMaterial) {
   return mat;
 }
 
+/* ------------------------------------------ work beside the world build --- */
+
+// z-final I2: kit work that runs on another thread while the world builds (the
+// ground's layer worker). A worker cannot start while the page's own thread is
+// busy, so Game.init() lets these start before the long synchronous build
+// (started()), and waits for them to land before the first frame (settled()),
+// so that frame draws what it always drew. `job` = { started, done }: promises
+// that settle (never reject) when the work has begun and when it has landed.
+const _beside = new Set();
+export function besideBuild(job) {
+  _beside.add(job);
+  Promise.resolve(job.done).then(() => _beside.delete(job), () => _beside.delete(job));
+  return job;
+}
+const settle = (p) => Promise.resolve(p).catch(() => {});
+export function besideStarted() {
+  return Promise.all([..._beside].map((job) => settle(job.started))).then(() => {});
+}
+export function besideSettled() {
+  return _beside.size ? Promise.all([..._beside].map((job) => settle(job.done))).then(() => besideSettled()) : Promise.resolve();
+}
+
 /* ---------------------------------------------------------- KitMaterials --- */
 
 const MAT_KEY_PREFIX = 'kit:';
@@ -267,6 +289,12 @@ export class KitMaterials {
     this.env = { wet: { value: 0 }, snow: { value: 0 } };
     if (MAT) this.bind(MAT);
   }
+
+  /** Resolves once the kit's work beside the build has started (see besideBuild). */
+  started() { return besideStarted(); }
+
+  /** Resolves once the kit's work beside the build has landed (see besideBuild). */
+  settled() { return besideSettled(); }
 
   /** The first bound table (kept for callers that read `.MAT`). */
   get MAT() { return this.tables.values().next().value || null; }

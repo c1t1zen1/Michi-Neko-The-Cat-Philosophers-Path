@@ -44,7 +44,7 @@ function showError(error) {
 
 function loadEngineModule() {
   if (!engineModule) {
-    engineModule = import('./main.js?v=20261116a');
+    engineModule = import('./main.js?v=20261205a');
     prefetchKit();
   }
   return engineModule;
@@ -52,26 +52,33 @@ function loadEngineModule() {
 
 /**
  * When this boot will build the modular set (the URL asks for it, or the saved
- * setting does on a medium/high saved quality), fetch the kit's modules while
- * main.js and its graph download, so AssetRuntime.preload() finds them in the
- * module map instead of waiting on them inside the world build (a1-village,
- * ruling R66). Never on the classic set, never on a low-locked device: the
- * runtime's own rules decide what is built; this only starts downloads early.
+ * setting does — 'modular', or 'auto', the default since the flip — on a
+ * medium/high saved quality), fetch the kit's modules while main.js and its
+ * graph download, so AssetRuntime.preload() finds them in the module map
+ * instead of waiting on them inside the world build (a1-village, ruling R66).
+ * Never on the classic set, never on a low-locked device: the runtime's own
+ * rules decide what is built; this only starts downloads early. The saved
+ * set is read by settings.js's own rule (savedAssetSet), so the default lives
+ * in one place (§16 X.4).
  */
 function prefetchKit() {
+  const fetchKit = () => import('./kit/index.js?v=20261205a')
+    .then((m) => Promise.all([import('./kit/materials.js?v=20261205a'), ...Object.values(m.FAMILIES || {}).map((load) => load())]))
+    .catch(() => {});   // the runtime imports (and reports) for real
   try {
-    const q = new URLSearchParams(location.search);
-    const flag = q.get('assets');
-    let set = flag, quality = null;
-    if (!flag) {
-      const saved = JSON.parse(localStorage.getItem('catwalk_settings_v1') || 'null') || {};
-      set = saved.assetSet; quality = saved.quality;
-      if (quality !== 'medium' && quality !== 'high') return;   // auto or low: let the runtime decide, no early fetch
+    const flag = new URLSearchParams(location.search).get('assets');
+    if (flag) {
+      if (flag === 'modular') fetchKit();   // a URL 'auto' resolves by the GPU tier later: no early fetch
+      return;
     }
-    if (set !== 'modular') return;   // 'auto' resolves by the GPU tier later: no early fetch
-    import('./kit/index.js?v=20261116a')
-      .then((m) => Promise.all([import('./kit/materials.js?v=20261116a'), ...Object.values(m.FAMILIES || {}).map((load) => load())]))
-      .catch(() => {});   // the runtime imports (and reports) for real
+    const saved = JSON.parse(localStorage.getItem('catwalk_settings_v1') || 'null') || {};
+    if (saved.quality !== 'medium' && saved.quality !== 'high') return;   // auto or low: let the runtime decide, no early fetch
+    import('./settings.js?v=20261205a')
+      .then(({ savedAssetSet }) => {
+        const set = savedAssetSet(saved);
+        if (set === 'modular' || set === 'auto') fetchKit();   // 'auto' is modular on medium and high
+      })
+      .catch(() => {});
   } catch { /* storage blocked: the runtime fetches as before */ }
 }
 

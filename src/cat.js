@@ -1,30 +1,30 @@
-﻿import { catRimUniforms } from './cat_shading.js?v=20261116a';
-import { buildSkeleton, applyPose, layTailOnGround } from './characters/rig.js?v=20261116a';
-import { coatMaterials, buildCoat } from './characters/parts/coat.js?v=20261116a';
-import { faceFrame, faceMaterials, buildFace } from './characters/parts/face.js?v=20261116a';
+﻿import { catRimUniforms } from './cat_shading.js?v=20261205a';
+import { buildSkeleton, applyPose, layTailOnGround } from './characters/rig.js?v=20261205a';
+import { coatMaterials, buildCoat } from './characters/parts/coat.js?v=20261205a';
+import { faceFrame, faceMaterials, buildFace } from './characters/parts/face.js?v=20261205a';
 import {
   collarMaterials, buildCollarCord, bellMaterials, buildBell
-} from './characters/parts/collar.js?v=20261116a';
-import { buildShadowBlob, updateShadow } from './characters/parts/shadow.js?v=20261116a';
+} from './characters/parts/collar.js?v=20261205a';
+import { buildShadowBlob, updateShadow } from './characters/parts/shadow.js?v=20261205a';
 import {
   computeLocomotion, onJump, onLand, onSprint, setProwling
-} from './characters/behaviour/locomotion.js?v=20261116a';
+} from './characters/behaviour/locomotion.js?v=20261205a';
 import {
   makeNeutralPose, placeBody, poseSit, getActionPose, applyLook, setLookTarget, setDrinking,
   rollIdleInterval, startIdleAction, beginIdleAction, endIdleAction
-} from './characters/behaviour/poses.js?v=20261116a';
+} from './characters/behaviour/poses.js?v=20261205a';
 import {
   getMoodConfig, setMood, canPlaySound, triggerMeow, applyMood
-} from './characters/behaviour/mood.js?v=20261116a';
+} from './characters/behaviour/mood.js?v=20261205a';
 import {
   assembleCharacter, characterDefFor, updateCharacter, setAccessory, setMasterCat, setCharacterTier
-} from './characters/character.js?v=20261116a';
+} from './characters/character.js?v=20261205a';
 
 export { catRimUniforms };
 // The character kit, for callers that build from a CharacterDef (src/characters/character.js)
 export {
   defineCharacter, validateCharacterDef, MICHI, CHARACTER_SLOTS, CHARACTER_TIERS, characterTierFor
-} from './characters/character.js?v=20261116a';
+} from './characters/character.js?v=20261205a';
 
 /**
  * The cat.
