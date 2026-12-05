@@ -141,7 +141,7 @@ The game also features **adaptive resolution** — if your FPS drops below 45, i
 
 ### Asset set: classic or modular
 
-The game has two ways to build its world: the original builders (**classic**, the default) and the new modular kit (**modular**). To try the kit, add `?assets=modular` to the address (for example `http://127.0.0.1:8080/?assets=modular`), or `?swap=toro:modular` for one asset. There is no menu entry for it yet. On quality **Low** the game always uses classic and never downloads the kit, unless you add `?assets=modular` or `?swap=id:modular` yourself. Without `?assets=`, Low skips `kit-overrides.json` even if a swap loads the kit. Saves work on both sets.
+The game has two ways to build its world: the original builders (**classic**, the default) and the new modular kit (**modular**). To try the kit, add `?assets=modular` to the address (for example `http://127.0.0.1:8080/?assets=modular`), or `?swap=toro:modular` for one asset. There is no menu entry for it yet. On quality **Low**, the default is classic without downloading the kit. Developer choices can enable it, including `?assets=modular`, `?swap=id:modular`, or `?assets=auto` with a published modular per-id override. Without `?assets=`, Low skips `kit-overrides.json` even if a swap loads the kit. Saves work on both sets.
 
 **Not benchmarked yet:** real phones, tablets and low-end or integrated GPUs. The performance budgets were measured on one desktop machine only. If the game runs slowly on your device, Low is the safe choice.
 
@@ -191,7 +191,7 @@ phone:
 
 5. If performance is low, the adaptive resolution system will kick in automatically.
 
-Low defaults to the original (classic) assets and does not download the modular kit unless explicitly requested with `?assets=modular` or `?swap=id:modular`. None of these devices has been benchmarked yet, so treat this as guidance, not a promise.
+Low defaults to the original (classic) assets and does not download the modular kit unless enabled by a developer choice, such as `?assets=modular`, `?swap=id:modular`, or `?assets=auto` with a published modular per-id override. None of these devices has been benchmarked yet, so treat this as guidance, not a promise.
 
 ---
 
@@ -227,7 +227,7 @@ Low defaults to the original (classic) assets and does not download the modular 
 
 ### The modular set takes longer to load
 
-- **Cause:** `?assets=modular` downloads and builds the kit before the valley appears. On the dev machine the modular world takes about 1.3–1.4 times as long to build as classic
+- **Cause:** `?assets=modular` downloads and builds the kit before the valley appears. Two solo batches on the dev machine measured modular world build at 1.024–1.057 × classic on Medium and 1.097–1.201 × on High, with total boot 218–246 ms and 333–510 ms longer respectively. High world-ready separately measured 1.222–1.367 × classic
 - **Fix:** Remove `?assets=modular` to play the classic set, or wait a little longer on the first load
 
 ### The Roof Road does not open

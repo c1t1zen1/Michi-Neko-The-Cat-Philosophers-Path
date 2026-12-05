@@ -224,7 +224,7 @@ The characters went the same way (`src/characters/`): Michi, Luna, Mochi, Kuro a
 - **`?swap=toro:modular`** to swap one asset (or a list, `?swap=toro:modular,torii:classic`; a bare id means modular)
 - The **`assetSet` setting** exists (`'classic'`, `'modular'` or `'auto'`) but has no menu entry yet. From the browser console: `game.settings.set('assetSet', 'modular')`, then reload. On quality Low it is ignored and the game stays classic
 
-Making modular (or `auto`) the default is a later step. It needs a final review of the whole build and the operator's approval, and one budget is still open: on the modular set the world takes 1.26–1.42 times as long to build as classic, against a rule of 1.25 ([budgets](docs/fable/baseline/budgets.md), section 2). A few pieces have no kit version yet and build classic on both sets, among them the Roof Road's bridge, corner house, alleys and street, and the valley's Seven Posts and Odoi bank ([the list](docs/fable/baseline/swap_matrix.md)).
+Making modular (or `auto`) the default is a later step. It needs a final review of the whole build and the operator's approval. The R66 build and boot limits passed in two solo batches: modular world build was 1.024–1.057 × classic on Medium and 1.097–1.201 × on High; total boot was 218–246 ms and 333–510 ms longer, respectively. The separate High world-ready measure was 1.222–1.367 × classic ([budgets](docs/fable/baseline/budgets.md), section 2). A few pieces have no kit version yet and build classic on both sets, among them the Roof Road's bridge, corner house, alleys and street, and the valley's Seven Posts and Odoi bank ([the list](docs/fable/baseline/swap_matrix.md)).
 
 ---
 
@@ -320,7 +320,7 @@ Graphics quality is *Auto*, *Low*, *Medium* or *High* (Settings). What each tier
 - **`?swap=`** — Per asset, for A/B checks: `?swap=toro:modular,torii:classic`. It wins over everything else for the ids it names
 - **`kit-overrides.json`** — Published parameters and per-asset variants (written by the Asset Library and cadJS). Read only when the kit can be active. Today it pins `edge-forest` to classic
 
-**On Low, the player default is classic.** Without `?assets=` or `?swap=`, Low loads no kit families, materials or `kit-overrides.json`. An explicit `?assets=modular` can load the kit on Low, as can `?swap=id:modular` for the named asset. Low without `?assets=` skips `kit-overrides.json` even when `?swap=` loads the kit.
+**On Low, the player default is classic.** Without `?assets=` or `?swap=`, Low loads no kit families, materials or `kit-overrides.json`. Explicit developer choices can load the kit on Low, including `?assets=modular`, `?swap=id:modular` for the named asset, or `?assets=auto` with a published modular per-id override. Low without `?assets=` skips `kit-overrides.json` even when `?swap=` loads the kit.
 
 **Movement and recovery.** The camera raycasts to avoid walls; jumps have coyote time and input buffering. Saves are validated and migrated when loaded, with a rotating backup; the game autosaves every 30 seconds and on page hide. If WebGL context is lost, play pauses and saves immediately; the game recovers when the context returns or offers reload and continue.
 
@@ -330,7 +330,7 @@ Graphics quality is *Auto*, *Low*, *Medium* or *High* (Settings). What each tier
 
 - **Measured, on the dev machine only:** an Apple M5 Max, headless Chromium on Metal, 1200×750. Four fixed valley spots by day and two by night, on all three tiers and both sets: frame time, draw calls and triangles against [the budgets](docs/fable/baseline/budgets.md) ([perf_gv3.md](docs/fable/baseline/perf_gv3.md)). Every kit asset is checked against per-tier triangle, draw-call and build-time budgets by the contract test
 - **Not measured:** real phones and tablets, integrated and low-end GPUs, browsers other than Chromium, battery and heat. The budgets are not phone budgets; Low is protected by construction instead (above). The summit and Roof Road performance spots are part of the final review, which has not run yet
-- **Known gap:** the modular world build (1.26–1.42 × classic against 1.25 ×), which blocks the default flip only
+- **Follow-up:** High world-ready measured 1.222–1.367 × classic in two solo batches; the separate 1.25 × world-ready target remains for final review
 
 ---
 
@@ -683,7 +683,7 @@ What these do not cover is in [Quality and compatibility](#what-has-and-has-not-
 
 ## Roadmap
 
-**Where things are (2026-11-16).** The live site runs `main`: the valley, the hilltop and the Roof Road in the game, the asset kit and the characters (classic by default), and the tools. The newest work (the Roof Road area pass, the finale framing on both cats, reduce motion reaching the roofs live, the roofs freed from memory when you leave, these docs and the hero frames) is on `fable/integration` and reaches the live site at the next merge. Next comes a final review of the whole build; only after it, and with the operator's approval, can the default become `auto`. The resume point is [BUILD_GUIDE_FABLE.md §0](docs/fable/baseline/swap_matrix.md).
+**Where things are (2026-11-16).** The live site runs `main`: the valley, the hilltop and the Roof Road in the game, the asset kit and the characters (classic by default), and the tools. The newest work (the Roof Road area pass, the finale framing on both cats, reduce motion reaching the roofs live, the roofs freed from memory when you leave, these docs and the hero frames) is on `fable/integration` and reaches the live site at the next merge. Next comes a final review of the whole build; only after it, and with the operator's approval, can the default become `auto`. The resume point is [BUILD_GUIDE_FABLE.md §0](BUILD_GUIDE_FABLE.md#0-status-and-how-to-resume-paused-2026-11-16-second-pause).
 
 | Feature | Status |
 |---------|--------|
@@ -708,7 +708,7 @@ What these do not cover is in [Quality and compatibility](#what-has-and-has-not-
 | Area polish: village, hilltop, Roof Road | 🟡 Done; the operator's acceptance and the Roof Road's timing re-reads are pending |
 | Hero captures and this README | 🟡 In review |
 | Final review, then the default flip to `auto` | 🔲 Needs the review and the operator's approval |
-| Modular world-build time within 1.25 × classic | 🔲 Open (1.26–1.42 ×) |
+| Modular world-build time within 1.25 × classic | ✅ R66 passed in two solo batches; High world-ready follow-up remains |
 | Real-device performance benchmarks | 🔲 Planned — needs a device matrix |
 | Input remapping, gamepad, left-handed touch layout | 🔲 Planned |
 | Sound indicators, dialogue history | 🔲 Planned |

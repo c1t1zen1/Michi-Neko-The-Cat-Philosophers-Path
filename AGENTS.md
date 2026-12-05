@@ -309,9 +309,11 @@ Next visual passes, ranked: `docs/VISUAL_NEXT_STEPS_2026-10-24.md`.
 
 Open (Fable): the solo timing window for the Roof Road rows (R86/R87), gate
 G-A (the operator accepts the three areas), gate G-H (the operator reviews
-the README), lane `b1-build-budget`, the final review `z-final`, and only then
-the default flip to `auto` (operator approval; blocked until R66, the modular
-world build at 1.26–1.42 × classic against 1.25 ×, closes). Kit ids still
+the README), the final review `z-final`, and only then the default flip to `auto` (operator
+approval). R66 passed in two solo batches: modular build 1.024–1.057 ×
+classic on medium and 1.097–1.201 × on high; boot +218–246 ms and
++333–510 ms respectively. High world-ready 1.222–1.367 × remains a
+separate final-review item. Kit ids still
 classic on both sets are listed in the guide's §0. No real-device benchmark
 exists (phones, low-end GPUs).
 
