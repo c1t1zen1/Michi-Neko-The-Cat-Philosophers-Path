@@ -741,7 +741,7 @@ Integrator-only. `[ ]` open, `[~]` claimed, `[x]` merged into
 | 7 | `a3-rooftops` | Roof Road area pass | G-R | [x] merged as 6f396e4 (PR #55); its timing rows wait for the solo window (R86/R87) |
 | 7 | `b1-build-budget` | Modular world-build budget (R66/R89) | G-V3 | [x] merged (PR #57) |
 | 8 | `h1-hero` | Hero capture tool and shots | G-A | [x] merged (PR #56) |
-| 8 | `h2-readme` | README and docs rewrite | h1 | [ ] |
+| 8 | `h2-readme` | README and docs rewrite | h1 | [x] merged (PR #58); G-A and G-H await the solo window |
 | 9 | `z-final` | Fable review and test | G-H | [ ] |
 
 ### Board note (b1 build budget, 2026-12-05)

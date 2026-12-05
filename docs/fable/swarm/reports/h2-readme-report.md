@@ -178,3 +178,10 @@ perch s 1673 and autopilot 515 s (G-R chores report), seven Shōki, rooftop_test
    and the update log) are folded in `<details>`, so the default view is much shorter.
 5. The render check used GitHub's markdown API and its public stylesheet, not github.com itself (no browser login); the
    video is the one element whose size was emulated.
+
+## Fix round 1
+
+- Branch `fable/h2-readme`, commit `b379df4`: the tutorial now carries the same `summit-clouds` practice asset from the sky study through its demo family, contract check, catalog production and compare URLs, cadJS and summit/game swap. The compare URL has one `variant` parameter. It identifies the sky study as inspiration and explains cleanup. The initial lane run had built this same demo and exercised its catalog and summit URLs; this fix did not repeat the browser run.
+- Corrected Low guidance for both `?assets=modular` and per-id `?swap=...:modular`, including the Low override-file exception. Restored camera wall avoidance, jump grace/buffering, 30-second and page-hide saves, validation/migration/backup, and context-loss recovery.
+- Folded in the review's documentation precision fixes, including the image poster pinned to the commit containing it, subshell commands, benchmark locations, asset ownership, route count, and b1 handoff references. No b1 figures were refreshed and no operator to-do files or companion app files were edited.
+- Validation: `node tools/verify.mjs` passed (192 modules, summit 83/83, rooftop manager 98/98, kit 534 static checks, kit tests 37/37, village tests 6/6); `node tools/labs_check.mjs` passed; `node --test tools/labs_coverage_test.mjs` passed 18/18; `node tools/check_syntax.mjs` passed 192 modules; `git diff --check` passed. A local relative-path check found 100 paths and 0 missing; `git cat-file` confirmed the pinned poster exists. This path check did not recheck anchors or external URL availability. The prior lane report contains the demo's browser/contract run and rendered layout evidence; no browser was used for this fix.
