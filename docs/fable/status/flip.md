@@ -180,6 +180,24 @@ optional `/cad-overrides.json` 404.
 | Fallback drill: `src/kit/lanterns/` removed, `?assets=modular` | one family warning, 181/187 assets, reaches play |
 | Real-page flip check (a scratch Playwright script against this tree) | 9/9. No save, a medium save and a high save boot modular. A low save boots classic. A pre-flip save (`assetSet: 'classic'`, never picked) boots modular. A picked classic save boots classic. Settings shows Auto / Classic / Modular and sits on Auto for a pre-flip save. Changing another setting does not write an unpicked set. Picking Classic saves `assetSetChosen` and shows "next load" |
 
+## Merge and live site (X.3)
+
+`fable/flip` was merged into `fable/integration` as `fa16b8f`, and `main` was
+fast-forwarded to it. CI on `main` passed every job: syntax, static wiring,
+kit contract, labs, dawCAT, cadJS, catalog, Skretch, Roof Road, Shinkansen
+and site links. Pages deployed `fa16b8f`. The live site (GitHub Pages, headless
+Chromium on Metal) serves tag `20261205a`, the Asset Set row and
+`assetSet: 'auto'`, with these results:
+
+| Save | Result |
+|---|---|
+| no save | modular, 187 assets, 0 problems |
+| saved high | modular |
+| saved low | classic, no kit loaded |
+| pre-flip save (`assetSet: 'classic'`, high) | modular |
+
+No console errors on any of these boots.
+
 Not run: `tools/rooftop_browser_test.mjs`. It is an optional review that
 needs a served URL and `PLAYWRIGHT_MODULE`, and it already asserts 30
 residents where the route builds 40 (an operator layout note).
