@@ -141,7 +141,7 @@ The game also features **adaptive resolution** — if your FPS drops below 45, i
 
 ### Asset set: classic or modular
 
-The game has two ways to build its world: the original builders (**classic**, the default) and the new modular kit (**modular**). To try the kit, add `?assets=modular` to the address (for example `http://127.0.0.1:8080/?assets=modular`), or `?swap=toro:modular` for one asset. There is no menu entry for it yet. On quality **Low** the game always uses classic and never downloads the kit, unless you add `?assets=` yourself. Saves work on both sets.
+The game has two ways to build its world: the original builders (**classic**, the default) and the new modular kit (**modular**). To try the kit, add `?assets=modular` to the address (for example `http://127.0.0.1:8080/?assets=modular`), or `?swap=toro:modular` for one asset. There is no menu entry for it yet. On quality **Low** the game always uses classic and never downloads the kit, unless you add `?assets=modular` or `?swap=id:modular` yourself. Without `?assets=`, Low skips `kit-overrides.json` even if a swap loads the kit. Saves work on both sets.
 
 **Not benchmarked yet:** real phones, tablets and low-end or integrated GPUs. The performance budgets were measured on one desktop machine only. If the game runs slowly on your device, Low is the safe choice.
 
@@ -191,7 +191,7 @@ phone:
 
 5. If performance is low, the adaptive resolution system will kick in automatically.
 
-Low keeps the original (classic) assets and never downloads the modular kit. None of these devices has been benchmarked yet, so treat this as guidance, not a promise.
+Low defaults to the original (classic) assets and does not download the modular kit unless explicitly requested with `?assets=modular` or `?swap=id:modular`. None of these devices has been benchmarked yet, so treat this as guidance, not a promise.
 
 ---
 

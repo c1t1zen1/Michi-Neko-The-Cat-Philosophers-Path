@@ -432,7 +432,7 @@ Open **Settings** from the title screen or pause menu (Esc). Everything applies 
 | **Film grain / Lens fringe** | Individual toggles (fringe is a High-quality effect) |
 | Save data | Export or import your save as a JSON file |
 
-**Asset set (no menu entry yet).** The world can be built two ways: the original builders (*classic*, the default) or the new modular kit (*modular*). To try the kit, add `?assets=modular` to the game's address. On quality Low the game always stays classic. Saves work on both.
+**Asset set (no menu entry yet).** The world can be built two ways: the original builders (*classic*, the default) or the new modular kit (*modular*). To try the kit, add `?assets=modular` to the game's address. On quality Low it defaults to classic; `?assets=modular` or `?swap=id:modular` can explicitly load the kit. Without `?assets=`, Low skips `kit-overrides.json`, even when a swap loads the kit. Saves work on both.
 
 ---
 

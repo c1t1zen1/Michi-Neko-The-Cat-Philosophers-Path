@@ -115,10 +115,9 @@ and the PowerShell path block can become a plain `cd cadJS && npm test && npm ru
 ## 3. Notes
 
 - The README's teaser video keeps its `poster=` as an absolute `raw.githubusercontent.com/.../main/docs/images/...` URL, now
-  `hero-torii-dusk.jpg` (the h1 reviewer's suggestion). It resolves once `main` has the hero images; until then GitHub shows
-  the video without a poster on branches other than `main`.
+  `hero-torii-dusk.jpg`, pinned to the image commit `d5e9ad934c04c07d8e3c3b6cd1a825fd185ff182` so it does not depend on a later main merge.
 - The README states that classic is the default and that the flip needs the final review and the operator's approval. When
   the flip lands, update: README "What is new" (the "Classic is still the default" paragraph), "Quality and compatibility"
   (the asset-set table), the Roadmap rows, INSTALL "Asset set", QUICKSTART "Settings", AGENTS `src/kit/` row and Status.
 - When `b1-build-budget` merges, update the README's two "1.26–1.42 times" mentions and the Roadmap row "Modular
-  world-build time", if it closes R66.
+  world-build time", plus `INSTALL.md` Performance and `AGENTS.md` Status, if it closes R66.

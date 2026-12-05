@@ -106,7 +106,7 @@ Where every game starts: a hand-crafted countryside of machiya townhouses, a ver
 - **Procedural sound effects** — footsteps (grass/water), meow, jump, land, collect chime, bell, splash, purr, door slide, key chime, dream chime, eat, lap water, trill — all synthesized via Web Audio API, no audio files needed
 - **Adaptive ambient** — weather-aware ambient layers that crossfade between clear, rain, and mist soundscapes
 - **Place-specific sound** — the Moon Pool's glassy drops and the Lantern Glade's bamboo knocks and leaf breaths are synthesised live and fade with distance; the Tea House, the summit and the Roof Road each get their own music mood
-- **Kit sounds** — on the modular asset set, kit assets voice their own moments (the shishi-odoshi's clack, the wind chime, lanterns kindling, the shrine bell, the nest), from a dawCAT sound pack loaded on the first event (`src/kit/sfx_pack.js`); the classic set never loads it
+- **Kit sounds** — on the modular asset set, kit assets voice their own moments (the shishi-odoshi's clack, the wind chime, lanterns kindling, the shrine bell, the nest), with the shrine bell and nest using built-in sounds; the others use a dawCAT sound pack loaded on its first event (`src/kit/sfx_pack.js`)
 - **Replaceable by design** — [dawCAT](#dawcat-20--audio-asset-studio-dawcat) can scan the game's music and sound effects and export drop-in replacements (`music.js`, `sfx-pack.js`) without touching game code
 
 #### Interface
@@ -163,7 +163,7 @@ The Roof Road is in the game on both asset sets. It also runs on a page of its o
 
 ## From the build
 
-Real frames from the game, captured on 2026-11-16 by [`tools/hero_capture.mjs`](tools/hero_capture.mjs) from the game code of commit `9c7f490`. They use the **modular** asset set (`?assets=modular`), which is not the default yet ([what that means](#what-is-new-the-modular-asset-system)). Nothing is painted over or composited. The shot list is [`docs/images/hero/shots.json`](docs/images/hero/shots.json); [`docs/images/README.md`](docs/images/README.md) gives the command and commit for every file.
+Real frames from the game, captured on 2026-11-16 by [`tools/hero_capture.mjs`](tools/hero_capture.mjs) from the game code of commit `9c7f490`. The world captures use the **modular** asset set (`?assets=modular`), which is not the default yet ([what that means](#what-is-new-the-modular-asset-system)). Nothing is painted over or composited. The shot list is [`docs/images/hero/shots.json`](docs/images/hero/shots.json); [`docs/images/README.md`](docs/images/README.md) gives the command and commit for every file.
 
 <p align="center">
   <img src="docs/images/hero-machiya-lane-rain.jpg" width="49%" alt="The machiya lane in the rain, at cat height"/>
@@ -205,7 +205,7 @@ Every kit asset follows the same rules:
 - Its **parameters are editable** in the Asset Library and cadJS, and the AI assistants can set them through a validated action
 - If a kit builder ever fails, the game logs it once and **builds the classic object instead**
 
-The characters went the same way (`src/characters/`): Michi, Luna, Mochi, Kuro, Larry the turtle, the guardian crows and the Roof Road's Chidori are character definitions with accessory slots (collar, bell, head, back) and their own detail tiers.
+The characters went the same way (`src/characters/`): Michi, Luna, Mochi, Kuro and the Roof Road's Chidori are cat definitions with accessory slots (collar, bell, head, back). Larry the turtle and the guardian crows are creature definitions with articulated handles; both have detail tiers.
 
 <p align="center">
   <img src="docs/images/hero-before-classic.jpg" width="49%" alt="Before: the torii approach at dusk on the classic set"/>
@@ -224,7 +224,7 @@ The characters went the same way (`src/characters/`): Michi, Luna, Mochi, Kuro, 
 - **`?swap=toro:modular`** to swap one asset (or a list, `?swap=toro:modular,torii:classic`; a bare id means modular)
 - The **`assetSet` setting** exists (`'classic'`, `'modular'` or `'auto'`) but has no menu entry yet. From the browser console: `game.settings.set('assetSet', 'modular')`, then reload. On quality Low it is ignored and the game stays classic
 
-Making modular (or `auto`) the default is a later step. It needs a final review of the whole build and the operator's approval, and one budget is still open: on the modular set the world takes 1.26–1.42 times as long to build as classic, against a rule of 1.25 ([budgets](docs/fable/baseline/budgets.md), section 2). A few pieces have no kit version yet and build classic on both sets, among them the Roof Road's bridge, corner house, alleys and street, and the valley's Seven Posts and Odoi bank ([the list](BUILD_GUIDE_FABLE.md#0-status-and-how-to-resume-paused-2026-11-16)).
+Making modular (or `auto`) the default is a later step. It needs a final review of the whole build and the operator's approval, and one budget is still open: on the modular set the world takes 1.26–1.42 times as long to build as classic, against a rule of 1.25 ([budgets](docs/fable/baseline/budgets.md), section 2). A few pieces have no kit version yet and build classic on both sets, among them the Roof Road's bridge, corner house, alleys and street, and the valley's Seven Posts and Odoi bank ([the list](docs/fable/baseline/swap_matrix.md)).
 
 ---
 
@@ -306,7 +306,7 @@ Graphics quality is *Auto*, *Low*, *Medium* or *High* (Settings). What each tier
 | Light shafts | off | on (off on phones) | on |
 | Grass and particles | 50 % | 75 % | 100 % |
 | Lantern point lights | 2 | 4 | 4 |
-| Asset set | always classic | your setting | your setting |
+| Asset set | classic by default; developer flags can override | your setting | your setting |
 
 \* On a desktop with a discrete GPU; 2048 everywhere else.
 
@@ -320,13 +320,15 @@ Graphics quality is *Auto*, *Low*, *Medium* or *High* (Settings). What each tier
 - **`?swap=`** — Per asset, for A/B checks: `?swap=toro:modular,torii:classic`. It wins over everything else for the ids it names
 - **`kit-overrides.json`** — Published parameters and per-asset variants (written by the Asset Library and cadJS). Read only when the kit can be active. Today it pins `edge-forest` to classic
 
-**Low-power devices are unaffected by the kit.** On quality Low, without an explicit `?assets=`, the game always builds classic and never downloads the kit's families, materials or `kit-overrides.json`. The classic set makes no extra request at all.
+**On Low, the player default is classic.** Without `?assets=` or `?swap=`, Low loads no kit families, materials or `kit-overrides.json`. An explicit `?assets=modular` can load the kit on Low, as can `?swap=id:modular` for the named asset. Low without `?assets=` skips `kit-overrides.json` even when `?swap=` loads the kit.
+
+**Movement and recovery.** The camera raycasts to avoid walls; jumps have coyote time and input buffering. Saves are validated and migrated when loaded, with a rotating backup; the game autosaves every 30 seconds and on page hide. If WebGL context is lost, play pauses and saves immediately; the game recovers when the context returns or offers reload and continue.
 
 **Saves** do not change with the asset set. A save made on either set loads on the other, and saves made before the Roof Road load too (the Roof Road's flags are additive).
 
 ### What has and has not been benchmarked
 
-- **Measured, on the dev machine only:** an Apple M5 Max, headless Chromium on Metal, 1200×750. Four fixed valley spots on all three tiers, both sets, day and night: frame time, draw calls and triangles against [the budgets](docs/fable/baseline/budgets.md) ([perf_gv3.md](docs/fable/baseline/perf_gv3.md)). Every kit asset is checked against per-tier triangle, draw-call and build-time budgets by the contract test
+- **Measured, on the dev machine only:** an Apple M5 Max, headless Chromium on Metal, 1200×750. Four fixed valley spots by day and two by night, on all three tiers and both sets: frame time, draw calls and triangles against [the budgets](docs/fable/baseline/budgets.md) ([perf_gv3.md](docs/fable/baseline/perf_gv3.md)). Every kit asset is checked against per-tier triangle, draw-call and build-time budgets by the contract test
 - **Not measured:** real phones and tablets, integrated and low-end GPUs, browsers other than Chromium, battery and heat. The budgets are not phone budgets; Low is protected by construction instead (above). The summit and Roof Road performance spots are part of the final review, which has not run yet
 - **Known gap:** the modular world build (1.26–1.42 × classic against 1.25 ×), which blocks the default flip only
 
@@ -427,7 +429,7 @@ assetSet = 'modular'   the kit builders: named parts, three tiers
 assetSet = 'auto'      classic on quality Low, modular otherwise
 ```
 
-`AssetRuntime` (`src/kit/runtime.js`) decides per asset id, in this order: `?swap=` for the ids it names; quality Low without an explicit `?assets=` means classic; `kit-overrides.json`; then `?assets=` over the `assetSet` setting. An id with no kit builder is classic whatever the rest say. The runtime is built in `Game` and awaited before the valley is built; on the classic set it imports none of the kit.
+`AssetRuntime` (`src/kit/runtime.js`) decides per asset id, in this order: `?swap=` for the ids it names; quality Low without an explicit `?assets=` means classic; `kit-overrides.json`; then `?assets=` over the `assetSet` setting. An id with no kit builder is classic whatever the rest say. The runtime is built in `Game` and awaited before the valley is built; when no modular asset can be active it imports none of the kit.
 
 Each classic builder was split once into a **layout step** and a **mesh step**. The layout step makes every seeded random draw, in the original order, on both sets, so the valley never shifts. The owner then calls one helper:
 
@@ -438,7 +440,7 @@ buildTorii(x, z) {
 }
 ```
 
-`placeAsset(id, layout, classicFn)` runs the kit builder when the kit is active for that id, places its group, and registers its footprint (colliders, climb platforms, water and vegetation rects, anchors) through the same code and in the same order as the classic builder; otherwise it just calls `classicFn()`. The owners are `Countryside`, `Vegetation`, `HiddenPlaces`, `InteriorManager`, `Particles`, `AmbientLife`, `SummitManager` and the Roof Road's `buildWorld`.
+`placeAsset(id, layout, classicFn)` runs the kit builder when the kit is active for that id, places its group, and registers its footprint (colliders, climb platforms, water and vegetation rects, anchors) through the same code and in the same order as the classic builder; otherwise it just calls `classicFn()`. The owners are `Countryside`, `Vegetation`, `HiddenPlaces`, `InteriorManager`, `Particles`, `AmbientLife`, `SummitManager`, `Sky` (through `placeSkyAsset`) and the Roof Road's `buildWorld`.
 
 ### The asset contract
 
@@ -461,7 +463,7 @@ defineAsset({
 - **`ctx`** is exactly `{ THREE, MAT, kitMaterials, tier, rng, quality, textures }`. `rng` is a per-instance stream seeded from the id and `layout.index`, never the valley's. No `Math.random()` or `Date.now()` in geometry, and no imports from `labs/`
 - **The instance** a build returns: `group`, `parts` (each part named `asset:<id>/<part>`), `sockets` (attachment points), `footprint`, `live` (meshes that animate or glow, kept out of the static merge), and optional `update(dt, t, env)`, `setTier(tier)`, `dispose()`
 - **The part tree is a public interface.** cadJS overrides, the AI assistant and published edits key on part names, so renaming a part is a breaking change
-- **Tiers** are chosen at build time: on High the play field (r < 39 m) is `hero`, the rim (39–80 m) `mid`, beyond `far`; Medium is one step less; Low never reaches the kit
+- **Tiers** are chosen at build time: on High the play field (r < 39 m) is `hero`, the rim (39–80 m) `mid`, beyond `far`; Medium is one step less; Low reaches the kit only through explicit developer flags
 - **Static meshes merge.** Kit materials are bound into the owner's `MAT` table, so `_mergeStatics()` bakes kit meshes per material exactly like classic ones
 - `update()` gets one shared `env` each frame: the hour, rain wetness, snow, the valley's lantern state, the wind, and `env.audio` for kit sounds
 
@@ -532,11 +534,11 @@ The full guide to the kit (layout fields, footprint keys, materials, budgets, th
 
 ## Make and swap an asset
 
-A short tour from a lab study to the game, using the stone lantern (`toro`) as the worked example. Every command below was run on 2026-11-16 and printed what is shown. Serve the repo with `node cadJS/server.mjs` for steps 5 and 6. For the headless checks, point `PLAYWRIGHT_MODULE` at a Playwright package outside the repo (nothing is installed in it).
+A short practice tour from a lab study to the summit, using one asset, `summit-clouds`. The demo is intentionally a simple placeholder inspired by the sky study, not a finished promotion. Serve the repo with `node cadJS/server.mjs` for steps 5 and 6. For the headless checks, point `PLAYWRIGHT_MODULE` at a Playwright package outside the repo (nothing is installed in it).
 
-**1. Start from a lab study.** Each kit asset is promoted from a lab specimen. The lantern's is the Kasuga toro: open `/labs/lanterns/?specimen=kasuga`. To find an asset that has no kit version yet, use the Asset Library (its inspector says *classic only*) or [`docs/fable/baseline/swap_matrix.md`](docs/fable/baseline/swap_matrix.md). No study, no swap: an asset without a focused study gets one in its lab first.
+**1. Start from a lab study.** Each kit asset is promoted from a lab specimen. Open `/labs/sky/` and inspect the `cloud-field` study. The practice asset is `summit-clouds`; this study belongs to the sky clouds and is an inspiration, not a focused summit-clouds study. To find an asset that has no kit version yet, use the Asset Library (its inspector says *classic only*) or [`docs/fable/baseline/swap_matrix.md`](docs/fable/baseline/swap_matrix.md). No study, no swap: an asset without a focused study gets one in its lab first.
 
-**2. Write the family.** One folder per family, `src/kit/<family>/index.js`, exporting `assets`. The real lantern is in [`src/kit/lanterns/index.js`](src/kit/lanterns/index.js). The smallest family that passes every check looks like this. It is practice only, for `summit-clouds`, a summit id that is still classic and has no focused study of its own; delete the folder and run `node tools/kit_index.mjs` again when you are done.
+**2. Write the family.** One folder per family, `src/kit/<family>/index.js`, exporting `assets`. Create `src/kit/demo/`, then save the following as `src/kit/demo/index.js`. The smallest family that passes every check looks like this. It is practice only, for `summit-clouds`, a summit id that is still classic and has no focused study of its own; delete the folder and run `node tools/kit_index.mjs` again when you are done.
 
 ```js
 // src/kit/demo/index.js
@@ -583,25 +585,13 @@ node tools/kit_check.mjs
 ```bash
 node tools/kit_contract_test.mjs --family demo
 # 1 assets, 3 asset×tier builds, 70 checks, 0 failed … PASS: kit contract
-node tools/kit_contract_test.mjs --family lanterns
-# 6 assets, 18 asset×tier builds, 483 checks, 0 failed … PASS: kit contract
 ```
 
-**5. See it in the Asset Library.** A new family needs no catalog change. Open `http://127.0.0.1:4173/catalog/preview.html?asset=toro&variant=production` for the kit version with a tier switch and sliders generated from `params`, `&variant=compare` for original, lab study and production side by side, and `/catalog/swap.html` (the swap board) to choose classic or modular and set parameters per asset. **Save** writes `kit-overrides.json` (atomic and revision-checked; a static host downloads the file instead).
+**5. See it in the Asset Library.** A new family needs no catalog change. Open `http://127.0.0.1:4173/catalog/preview.html?asset=summit-clouds&variant=production` for the demo and its tier switch and parameter slider. For the comparison use `http://127.0.0.1:4173/catalog/preview.html?asset=summit-clouds&variant=compare` (replace the variant value, do not append a second one). The viewer shows whichever original and study adapters exist alongside production; unavailable variants are identified. `/catalog/swap.html` can save variant and parameter overrides to `kit-overrides.json` (a static host downloads it instead).
 
-**6. Edit it in cadJS.** `http://127.0.0.1:4173/cadJS/?asset=toro&variant=production` loads the kit lantern with its named parts selectable. **Kit parameters** in the inspector rebuilds it live; **Push to game** validates the values and writes them to `kit-overrides.json`. Free-form edits to a kit part are not pushed (export a schema 2 package to keep them).
+**6. Edit it in cadJS.** Open `http://127.0.0.1:4173/cadJS/?asset=summit-clouds&variant=production`. Select its named part; **Kit parameters** rebuilds it live, and **Push to game** validates and writes parameters to `kit-overrides.json`. Free-form part edits are not pushed (export a schema 2 package to keep them).
 
-**7. Swap it in the game,** and only it: `http://127.0.0.1:4173/?swap=toro:modular`. Or compare two real frames from one camera, headless:
-
-```bash
-Q="hour=18.5&cam=0.5,0.9,-12,0,2.2,-30,55&nohud=1&shot=1"
-node tools/game_shot.mjs --query "$Q&assets=classic" --out classic.png
-node tools/game_shot.mjs --query "$Q&swap=toro:modular" --out toro.png
-node tools/game_shot.mjs --diff classic.png toro.png
-# {"width":1280,"height":720,"maxDelta":169,"meanDelta":0.1501,"pixelsOver8":4749}
-```
-
-Two boots on the same set diff at `maxDelta 0`, so every changed pixel is the swap. A summit or Roof Road asset is swapped the same way on `/tools/summit_preview.html` or `/kyoto-rooftops.html`.
+**7. Swap it on the summit.** Open `http://127.0.0.1:4173/tools/summit_preview.html?swap=summit-clouds:modular`, and compare with `http://127.0.0.1:4173/tools/summit_preview.html?swap=summit-clouds:classic`. The same `?swap=summit-clouds:modular` flag works in the game after reaching the summit. Remove the practice family and run `node tools/kit_index.mjs` again when finished; remove any practice override saved to `kit-overrides.json` too.
 
 **8. Hand it over.** In this repo a family arrives as one lane and one PR: the status file, the comparison frames, and a handoff for the Integrator (the inventory row, catalog adapter, any footprint waiver). The recipe is [BUILD_GUIDE_FABLE.md](BUILD_GUIDE_FABLE.md) §9.
 
@@ -649,8 +639,8 @@ node --test tools/kit_test.mjs       # runtime, contract, rng units
 node tools/cad_overrides_test.mjs    # cadJS overrides still apply
 node tools/labs_check.mjs            # labs, cache tags, coverage
 git diff --check
-cd cadJS && npm run check            # after any kit family change
-cd catalog && npm test               # after any kit family change
+(cd cadJS && npm run check)            # after any kit family change
+(cd catalog && npm test)               # after any kit family change
 ```
 
 **Every gate (browser, headless):**
@@ -659,7 +649,8 @@ cd catalog && npm test               # after any kit family change
 node tools/footprint_golden.mjs      # classic layout and colliders
 node tools/ground_wear_test.mjs      # live ground wear, both sets
 node tools/kit_contract_test.mjs     # every kit asset at every tier
-node tools/game_shot.mjs --query "…&shot=1&assets=classic" --out a.png
+node tools/game_shot.mjs --query "hour=10.5&cam=8,3.5,-9,0,1.2,4&nohud=1&shot=1&assets=classic" --out a.png
+node tools/game_shot.mjs --query "hour=10.5&cam=8,3.5,-9,0,1.2,4&nohud=1&shot=1&assets=modular" --out b.png
 node tools/rooftop_test.mjs          # Roof Road: 40 checks (Node)
 node tools/rooftop_manager_test.mjs  # Seven Posts, gate, saves (Node)
 node tools/rooftop_pocket_test.mjs   # the real pocket in the real game
@@ -679,7 +670,7 @@ node tools/catalog_check.mjs
 node tools/labs_coverage.mjs
 node --test tools/labs_coverage_test.mjs
 node --test catalog/tests/*.test.mjs
-cd dawCAT && npm test
+(cd dawCAT && npm test)
 node tools/interiors_test.mjs
 node tools/ranges_test.mjs
 ```
@@ -692,7 +683,7 @@ What these do not cover is in [Quality and compatibility](#what-has-and-has-not-
 
 ## Roadmap
 
-**Where things are (2026-11-16).** The live site runs `main`: the valley, the hilltop and the Roof Road in the game, the asset kit and the characters (classic by default), and the tools. The newest work (the Roof Road area pass, the finale framing on both cats, reduce motion reaching the roofs live, the roofs freed from memory when you leave, these docs and the hero frames) is on `fable/integration` and reaches the live site at the next merge. Next comes a final review of the whole build; only after it, and with the operator's approval, can the default become `auto`. The resume point is [BUILD_GUIDE_FABLE.md §0](BUILD_GUIDE_FABLE.md#0-status-and-how-to-resume-paused-2026-11-16).
+**Where things are (2026-11-16).** The live site runs `main`: the valley, the hilltop and the Roof Road in the game, the asset kit and the characters (classic by default), and the tools. The newest work (the Roof Road area pass, the finale framing on both cats, reduce motion reaching the roofs live, the roofs freed from memory when you leave, these docs and the hero frames) is on `fable/integration` and reaches the live site at the next merge. Next comes a final review of the whole build; only after it, and with the operator's approval, can the default become `auto`. The resume point is [BUILD_GUIDE_FABLE.md §0](docs/fable/baseline/swap_matrix.md).
 
 | Feature | Status |
 |---------|--------|
@@ -786,7 +777,7 @@ The teaser video (v3, 2026-09-29) is an edit of early game footage, from before 
 
 <div align="center">
 
-<video src="https://github.com/user-attachments/assets/98beca05-d17b-4123-a8c6-fa52245a155d" poster="https://raw.githubusercontent.com/c1t1zen1/Michi-Neko-The-Cat-Philosophers-Path/main/docs/images/hero-torii-dusk.jpg" controls muted playsinline width="100%">
+<video src="https://github.com/user-attachments/assets/98beca05-d17b-4123-a8c6-fa52245a155d" poster="https://raw.githubusercontent.com/c1t1zen1/Michi-Neko-The-Cat-Philosophers-Path/d5e9ad934c04c07d8e3c3b6cd1a825fd185ff182/docs/images/hero-torii-dusk.jpg" controls muted playsinline width="100%">
   <a href="https://github.com/user-attachments/assets/98beca05-d17b-4123-a8c6-fa52245a155d">▶ Watch the teaser video</a>
 </video>
 
