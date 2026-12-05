@@ -217,3 +217,41 @@ line, classic game_shot pairs and the 8 modular frames maxDelta 0, cat/summit/ro
 `cd cadJS && npm run check`, `cd catalog && npm test`), the 12-boots-per-cell interleaved re-measure vs ef6adad on medium and high
 (world build, world ready, boot total; every boot start at load < 3), the budgets.md §2 tick if both tiers pass, and the
 "Fix round 1" section of the report.
+
+
+## Fix round 1 (R89)
+
+R66's build and boot limits pass on medium and high with both R89 levers
+applied. The timed code was `74a87a5` (canopies, following `3cc67e7` for the
+textures). The next commit, `1afb974`, changes only the lane status and handoff.
+
+### World build and boot
+
+The recorded 2026-11-16 run (05:25–05:32 PST) includes 96 completed boots
+on Apple M5 Max, Chromium 153.0.8010.12, ANGLE Metal, 1200 × 750. The
+`gated_ab.sh` driver ran `node tools/perf_spots.mjs --tiers <tier> --spots
+street --rounds 1 --frames 20 --warmup 200 --boots 1 --url-suffix <set>`
+once per boot, reversing root and asset-set order every round. There are
+12 boots per root × tier × set. The JSON options, load, timings and per-boot
+logs agree with the driver log. Start loads were 1.60–2.59, end loads
+1.60–2.80. Raw data and driver are in `michi-wt/_scratch/b1-build-budget/`
+(`gfr1/`, `gfr1.log`, `gated_ab.sh`, `gsum.mjs`). The December 1 ledger
+identifies the roots as `ef6adad` and `74a87a5`. The timing JSONs do not embed
+Git SHAs.
+
+| Root | Tier | Classic build / ready / boot (ms) | Modular build / ready / boot (ms) | Build × | Ready × | Boot Δ (ms) |
+|---|---|---:|---:|---:|---:|---:|
+| `ef6adad` | medium | 917 / 1,283 / 1,906 | 1,184 / 1,598 / 2,239 | 1.291 | 1.246 | +333 |
+| `ef6adad` | high | 918 / 1,284 / 1,908 | 1,286 / 1,708 / 2,338 | 1.401 | 1.330 | +430 |
+| `74a87a5` | medium | 922 / 1,284 / 1,910 | 976 / 1,545 / 2,176 | **1.059** | 1.203 | **+267** |
+| `74a87a5` | high | 927 / 1,292 / 1,915 | 1,063 / 1,652 / 2,278 | **1.147** | 1.279 | **+363** |
+
+Ratios and deltas use unrounded medians. Both six-round halves pass
+independently. Medium build ratios were 1.055 and 1.061 with boot differences
+of +276 and +274 ms. High build ratios were 1.148 and 1.151 with boot
+differences of +346 and +372 ms. All 96 boots produced zero warnings and
+the same optional `/cad-overrides.json` 404 as the only logged error.
+
+The high-tier world-ready ratio remains 1.279 ×, above the 1.25 ×
+world-ready target. R89 specifies the build and boot limits for the
+R66 checkbox and carries world ready forward to `z-final`.
