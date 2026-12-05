@@ -81,6 +81,11 @@
    "reason": "Dialogue text/interface."
   },
   {
+   "file": "src/first_frame.js",
+   "role": "excluded",
+   "reason": "First-frame warm-up: compiles the first frame's programs and uploads its textures; draws nothing of its own."
+  },
+  {
    "file": "src/foliage.js",
    "role": "support",
    "reason": "Reusable canopy geometry and textures, owned by tree rows."
@@ -224,6 +229,11 @@
    "file": "src/sky.js",
    "role": "assets",
    "reason": "Sky objects and lighting."
+  },
+  {
+   "file": "src/texture_fields.js",
+   "role": "support",
+   "reason": "Three-free noise fields and canvases behind src/textures.js and the kit's ground-layer worker; surfaces are mapped with their owning objects."
   },
   {
    "file": "src/textures.js",

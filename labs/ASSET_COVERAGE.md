@@ -6,7 +6,7 @@ Reviewed 2026-11-14. Generated from [asset_inventory.json](asset_inventory.json)
 
 ## What can be claimed
 
-The inventory accounts for **37 core source modules** and **112 build/create construction methods**, and for the Roof Road prototype (`rooftops/`) **69 modules**, **14 build/create/make functions** and **48 piece types**. It records **250 active asset types and assemblies**, plus **4 inactive entries**. **152 of 250 (60.8%) have a focused lab study.** Full individual specimen coverage is incomplete.
+The inventory accounts for **39 core source modules** and **112 build/create construction methods**, and for the Roof Road prototype (`rooftops/`) **69 modules**, **14 build/create/make functions** and **48 piece types**. It records **250 active asset types and assemblies**, plus **4 inactive entries**. **152 of 250 (60.8%) have a focused lab study.** Full individual specimen coverage is incomplete.
 
 Authored visual asset types in the core src/ game, including valley, tea-house interior, summit, characters, physical items and visible effects, and in the Roof Road prototype (rooftops/, its own page; the game does not load it yet). Assemblies and separately recognizable parts are separate rows; procedural instances are not.
 
@@ -177,9 +177,9 @@ Source links resolve to declarations or recognizable construction anchors. Evide
 | Asset ID / type | Game source | Evidence | Notes |
 |---|---|---|---|
 | <a id="michi"></a>`michi` — Michi (player cat) | [src/player.js:this.mesh.name = 'Player Character (Michi)'](../src/player.js#L32)<br>[src/cat.js:buildCoat(](../src/cat.js#L88) | [cat / anatomy](../tools/cat_preview.js#L128) (review)<br>[villagers / sleep](../labs/villagers/js/recipes.js#L60) (embedded) — The sleep specimen uses Michi’s coat/build; it is a pose study rather than a dedicated player-model lab. |  |
-| <a id="luna"></a>`luna` — Luna | [src/main.js:'Luna',](../src/main.js#L319)<br>[src/npc.js:export class NPC](../src/npc.js#L28) | [villagers / luna](../labs/villagers/js/recipes.js#L39) (direct) |  |
-| <a id="mochi"></a>`mochi` — Mochi | [src/main.js:'Mochi',](../src/main.js#L343)<br>[src/npc.js:export class NPC](../src/npc.js#L28) | [villagers / mochi](../labs/villagers/js/recipes.js#L43) (direct) |  |
-| <a id="kuro"></a>`kuro` — Kuro | [src/main.js:'Kuro',](../src/main.js#L358)<br>[src/npc.js:export class NPC](../src/npc.js#L28) | [villagers / kuro](../labs/villagers/js/recipes.js#L47) (direct) |  |
+| <a id="luna"></a>`luna` — Luna | [src/main.js:'Luna',](../src/main.js#L329)<br>[src/npc.js:export class NPC](../src/npc.js#L28) | [villagers / luna](../labs/villagers/js/recipes.js#L39) (direct) |  |
+| <a id="mochi"></a>`mochi` — Mochi | [src/main.js:'Mochi',](../src/main.js#L353)<br>[src/npc.js:export class NPC](../src/npc.js#L28) | [villagers / mochi](../labs/villagers/js/recipes.js#L43) (direct) |  |
+| <a id="kuro"></a>`kuro` — Kuro | [src/main.js:'Kuro',](../src/main.js#L368)<br>[src/npc.js:export class NPC](../src/npc.js#L28) | [villagers / kuro](../labs/villagers/js/recipes.js#L47) (direct) |  |
 | <a id="larry"></a>`larry` — Larry the turtle | [src/countryside.js:turtle.name = 'Turtle Guardian (Larry)'](../src/countryside.js#L3477) | [critters / larry](../labs/critters/js/recipes.js#L55) (direct) |  |
 | <a id="guardian-crows"></a>`guardian-crows` — Nest guardian crows | [src/ambient_life.js:buildGuardianBirds(](../src/ambient_life.js#L221) | [critters / guardian-crow](../labs/critters/js/recipes.js#L51) (direct) |  |
 | <a id="sparrows"></a>`sparrows` — Valley sparrows | [src/ambient_life.js:buildBirds(](../src/ambient_life.js#L160) | [critters / game-bird](../labs/critters/js/recipes.js#L43) (direct)<br>[critters / flock](../labs/critters/js/recipes.js#L47) (direct) |  |
@@ -531,6 +531,7 @@ Every Roof Road module (`rooftops/js/*.js`, `rooftops/js/pieces/*.js`) is classi
 | [src/controls.js](../src/controls.js) | excluded | Input handling. |
 | [src/countryside.js](../src/countryside.js) | assets | Valley landscape, architecture, props and items. |
 | [src/dialogue.js](../src/dialogue.js) | excluded | Dialogue text/interface. |
+| [src/first_frame.js](../src/first_frame.js) | excluded | First-frame warm-up: compiles the first frame's programs and uploads its textures; draws nothing of its own. |
 | [src/foliage.js](../src/foliage.js) | support | Reusable canopy geometry and textures, owned by tree rows. |
 | [src/grass.js](../src/grass.js) | assets | Shipped procedural grass recipe families and fireflies. |
 | [src/hidden_places.js](../src/hidden_places.js) | assets | Moon Pool and Lantern Glade. |
@@ -560,6 +561,7 @@ Every Roof Road module (`rooftops/js/*.js`, `rooftops/js/pieces/*.js`) is classi
 | [src/scent.js](../src/scent.js) | assets | Instanced scent-trail particles. |
 | [src/settings.js](../src/settings.js) | excluded | Settings state. |
 | [src/sky.js](../src/sky.js) | assets | Sky objects and lighting. |
+| [src/texture_fields.js](../src/texture_fields.js) | support | Three-free noise fields and canvases behind src/textures.js and the kit's ground-layer worker; surfaces are mapped with their owning objects. |
 | [src/textures.js](../src/textures.js) | support | Procedural material library; surfaces are mapped with their owning objects. |
 | [src/ui.js](../src/ui.js) | excluded | HUD, prompts and photo/journal interface. |
 | [src/vegetation.js](../src/vegetation.js) | assets | Trees, bamboo, ground cover and dappled light. |
@@ -632,8 +634,8 @@ Every Roof Road module (`rooftops/js/*.js`, `rooftops/js/pieces/*.js`) is classi
 | [src/cat.js:buildMaterials(](../src/cat.js#L80) | Material setup for the inventoried cat; not another object. |
 | [src/countryside.js:createRiverUniforms(](../src/countryside.js#L1616) | Shader parameter state for the inventoried river/paddies, not another visible asset. |
 | [src/npc.js:createNameTag(](../src/npc.js#L212) | DOM character label; interface is outside the visible world-asset inventory. |
-| [src/main.js:buildJournalUI(](../src/main.js#L1840) | DOM journal interface; journal text rewards are not physical inventory objects. |
-| [src/menus.js:buildSettings(](../src/menus.js#L140) | DOM settings interface, outside the world-asset scope. |
+| [src/main.js:buildJournalUI(](../src/main.js#L1849) | DOM journal interface; journal text rewards are not physical inventory objects. |
+| [src/menus.js:buildSettings(](../src/menus.js#L141) | DOM settings interface, outside the world-asset scope. |
 | [src/postfx.js:buildKernel(](../src/postfx.js#L176) | AO sampling-kernel data, not a second visual asset. |
 | [rooftops/js/build.js:export function buildWorld(](../rooftops/js/build.js#L169) | Roof Road assembly facade; every piece type, the ground, skyline and pickups are inventoried separately. |
 | [rooftops/js/pieces/paint.js:function makeMaterials(](../rooftops/js/pieces/paint.js#L281) | The Roof Road material set M, not another object. |
@@ -649,9 +651,9 @@ Narrative-only characters and journal/progression rewards are recorded separatel
 
 | Nonvisual entry | Source | Reason |
 |---|---|---|
-| Bokuchi, the forest spirit | [src/main.js](../src/main.js#L1989) | Named in Kuro’s dialogue; no separate Bokuchi actor or mesh is constructed. |
+| Bokuchi, the forest spirit | [src/main.js](../src/main.js#L1998) | Named in Kuro’s dialogue; no separate Bokuchi actor or mesh is constructed. |
 | Mist Charm | [src/context_actions.js](../src/context_actions.js#L690) | Journal/progression reward from touching the altar; no collectible mesh. |
-| Bokuchi’s Blessing | [src/main.js](../src/main.js#L2060) | Journal/progression reward for the offering-bell quest; no separate item mesh. |
+| Bokuchi’s Blessing | [src/main.js](../src/main.js#L2069) | Journal/progression reward for the offering-bell quest; no separate item mesh. |
 | The valley became home | [src/context_actions.js](../src/context_actions.js#L762) | Journal memory from a quiet moment; no physical item. |
 
 Optional media and dormant code are recorded without claiming that a download succeeded or an unused builder is part of the current playable scene. The Roof Road rows describe its own prototype page, which the game does not load yet; its run keeps its reachability checks (`node tools/rooftop_test.mjs`) and its numeric golden (`node tools/rooftop_golden.mjs`).
