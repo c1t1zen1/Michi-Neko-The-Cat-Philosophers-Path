@@ -1,4 +1,38 @@
 ### Verdict: NO-GO for the flip
+Merge to main: GO
+
+**Release candidate `c25fe96645eba09737a7dfc16604a60873cda250` · scoped re-review, 2026-12-05.** The classic startup blocker C1 is closed for players updating from deployed main `1334f0c`. Publish with the classic default. The independent modular findings keep the default flip at NO-GO. The original review of `6d18b1f` follows this addendum.
+
+### Mixed-cache update and regressions
+
+I checked out the exact candidate in a separate detached worktree. I repeated the original failure drill with fresh Metal Chromium profiles, serving one exact file from `1334f0c` at its unchanged URL. Classic with old foliage reached play. Modular with old kit materials reached play with both fences and hidden places active. Neither run logged a kit warning or boot error. The only console error was the established optional CAD overlay 404.
+
+I independently reran the fix worker’s instrumented eight-context comparison. The six candidate contexts covered clean classic and modular, old foliage on both sets, forced sakura fallback on old foliage, and old materials on modular. The remaining two were clean reference boots on the previously reviewed game code. Old foliage produced all 25 reference classic tree hashes. All 13 forced sakura fallbacks matched the reference geometry without replay. Both clean frame-120 PNGs matched their respective prior frames byte-for-byte. This exercises the namespace capability check at `src/vegetation.js:263` and the two family imports of the newly addressed texture helper.
+
+I reviewed all eight changed paths. The lazy-paint helper retained its behavior, the unit test loads its new URL, and the coverage report changes only vegetation line anchors. The worker also recorded 9/9 b1 Node checks, 3/3 b1 browser checks, 300 passing fence and 1,232 passing hidden-family contract assertions, plus passing G1 and R67 checks. The full matrix below was run on the original candidate. The re-review repeated the affected boot paths and timing.
+
+**Preview-only caveat.** A private installation that served rejected `6d18b1f` at the same origin could have its cached sign or pool module request the former `paintOnFirstUpload` export from fresh materials. Source inspection predicts a modular family fallback in that case. Neither deployed comparison commit imported that symbol in those family modules. I did not reproduce that private-preview combination or treat it as a public classic-release blocker.
+
+### Performance and outstanding flip conditions
+
+All 12 boots in the new interleaved run qualified, with one-minute start and end loads from 1.80 to 2.22. I used the original short-run settings, three boots per set/tier, modular first, ANGLE Metal, 1200 × 750, and separate measurements for constructor build, boot total and first-frame readiness. Medians are in milliseconds.
+
+| Quality | World build, classic → modular | Boot total, classic → modular | World ready, classic → modular |
+|---|---:|---:|---:|
+| Medium | 889.7 → 954.6 (1.073×) | 1843.1 → 2117.4 (+274.3) | 1251.3 → 1518.2 (1.213×) |
+| High | 897.9 → 1048.4 (1.168×) | 1844.9 → 2269.6 (+424.7) | 1259.4 → 1633.3 (1.297×) |
+
+R66 passed on both tiers. Medium met the world-ready limit in this run. High again exceeded 1.25× (I2). The patch leaves the cross-family dependency cascade (I1) and the prior provisional river/shrine frame-time overruns (I3) open. The 24-area and four-spot measurements in the original report retain their original SHA. This addendum does not authorize X.1–X.4.
+
+### Documentation
+
+All three R90 findings are closed. I compared the restored authorship paragraphs with the approved h2 text, verified the Fable workflow and governance links against their destinations, and confirmed that the operator’s inspiration paragraph remains. The High shadow-map summary now agrees with the discrete-GPU condition in `src/main.js:992`. Each of the five sibling verification commands runs in a subshell from the repository root. The five operator hero JPEGs match the deployed ancestor byte-for-byte. Raw cache logs, captures and timings are in the original scratch evidence folder under `c25-*` and `c25fe96/`.
+
+---
+
+## Original whole-branch review of `6d18b1f`
+
+### Verdict: NO-GO for the flip
 Merge to main: NO-GO
 
 Independent review of `6d18b1f4cb7d918056212d0e1342544902d6fad3` on 2026-12-05 by GPT-6.2 Astra, substituting for Fable. A returning player can get a fatal error before reaching the classic valley. A clean install boots on both sets. The modular default also misses the family-isolation and world-ready criteria. These verdicts apply to this commit. A classic release can be reconsidered after C1 is corrected and the update path passes on an independently reviewed candidate. The flip still requires the operator’s decision on X.1–X.4.
