@@ -252,8 +252,8 @@ If you want to modify the game:
 3. **Debug overlay** — press `F3` in-game to see FPS, draw calls, triangle count, and GPU memory
 4. **Console access** — the game instance is exposed as `window.game` for debugging
 5. **Review sheets** — `/tools/cat_preview.html?sheet=npcs`, `/tools/town_preview.html?sheet=street`, `/tools/hidden_preview.html`, `/tools/tree_preview.html?sheet=hero` render seeded, repeatable views through the real game classes
-6. **Checks** — `node tools/check_syntax.mjs` (all modules) and `node tools/verify.mjs` (syntax, wiring, summit suite, kit checks); `node tools/kit_check.mjs` and `node --test tools/kit_test.mjs` for the asset kit; `node tools/rooftop_test.mjs` for the Roof Road; `node tools/labs_check.mjs` for the Labs; companion tests: `cd dawCAT && npm test`, `cd cadJS && npm test`, `cd catalog && npm test`. The full list is in the README's [Verification](README.md#verification) section
-7. **Asset swaps** — `?assets=classic|modular|auto` for the whole game, `?swap=<id>:modular` for one asset; the README's [Make and swap an asset](README.md#make-and-swap-an-asset) walks through the kit from a lab study to the game
+6. **Checks** — `node tools/check_syntax.mjs` (all modules) and `node tools/verify.mjs` (syntax, wiring, summit suite, kit checks); `node tools/kit_check.mjs` and `node --test tools/kit_test.mjs` for the asset kit; `node tools/rooftop_test.mjs` for the Roof Road; `node tools/labs_check.mjs` for the Labs; companion tests: `cd dawCAT && npm test`, `cd cadJS && npm test`, `cd catalog && npm test`. The full list is in the README's [Verification](docs/DEVELOPMENT.md#verification) section
+7. **Asset swaps** — `?assets=classic|modular|auto` for the whole game, `?swap=<id>:modular` for one asset; the README's [Make and swap an asset](docs/DEVELOPMENT.md#make-and-swap-an-asset) walks through the kit from a lab study to the game
 8. **Headless checks and captures** use Playwright from outside the repo: `export PLAYWRIGHT_MODULE=/path/to/node_modules/playwright` (nothing is installed in the repo)
 
 ### File Structure Overview

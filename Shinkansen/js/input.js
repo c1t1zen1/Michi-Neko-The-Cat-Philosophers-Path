@@ -2,7 +2,7 @@ import {clamp} from './route.js';
 export class Input {
   constructor(canvas,actions) {
     this.keys=new Set();this.jumpQueued=false;this.useQueued=false;this.pad={x:0,s:0};this.touchJump=false;this.touchDuck=false;
-    this.yaw=0;this.pitch=.12;this.distance=7.8;this.drag=null;this.gamepadOld=[];
+    this.yaw=0;this.pitch=.22;this.distance=7.8;this.drag=null;this.gamepadOld=[];
     const controlKeys=new Set(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ControlLeft','ControlRight','KeyW','KeyA','KeyS','KeyD','KeyC','KeyE']);
     addEventListener('keydown',e=>{
       if(e.metaKey||e.altKey||e.ctrlKey&&!e.code.startsWith('Control')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
@@ -15,7 +15,7 @@ export class Input {
       if(e.code==='KeyM')actions.sound();
       if(e.code==='KeyR')actions.reset();
       if(e.code==='KeyF')actions.ride();
-      if(e.code==='KeyQ'){this.yaw=0;this.pitch=.12;this.distance=7.8;}
+      if(e.code==='KeyQ'){this.yaw=0;this.pitch=.22;this.distance=7.8;}
     });
     addEventListener('keyup',e=>this.keys.delete(e.code));
     addEventListener('blur',()=>{this.clear();actions.blur();});

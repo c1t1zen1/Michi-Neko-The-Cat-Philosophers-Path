@@ -1,30 +1,29 @@
-This folder holds the inspiration images shown throughout the repository README. They are **concept/inspiration art** — the look the game's design plans to grow into — not in-game alpha captures.
+This folder holds the hero captures shown in the repository `README.md`, along with the title-screen backdrop and earlier concept/dev images.
 
-Use descriptive kebab-case scenery names that match what the image actually shows (e.g. `cat-rooftop-pagoda-sunset.jpg`). Current images:
+Use descriptive kebab-case scenery names that match what the image actually shows (e.g. `hero-torii-shrine.jpg`). Keep README images under ~1 MB each so the page loads quickly.
 
-- `title-screen.jpg` — the title screen concept: main menu over the Kyoto valley, machiya rooftops and pagoda at golden hour
-- `cat-at-torii-gate-golden-hour.jpg` — Michi-Neko on a stone wall before the vermilion torii gate at golden hour, with a shrine bell and stone lanterns
-- `cat-rooftop-pagoda-sunset.jpg` — Michi-Neko prowling a rooftop at sunset, a five-story pagoda over the Kyoto skyline
-- `lantern-lit-village-path-dusk.jpg` — a lantern-lit stone path through the village at dusk, cherry blossoms and machiya townhouses
-- `tea-ceremony-room.jpg` — the tea house interior concept: tatami, scroll, bonsai, lantern light, and grilled sea bream on the table
+### Live in-game hero captures (2026-11-29, commit `9cd4946`)
 
-Superseded by the hero captures below (the six files were removed in lane h1-hero):
+Real 2560×1440 frames rendered directly by the game in headless Chromium (Metal backend, `quality: high`, `?assets=modular&nohud=1`, full post-processing active):
 
-- `capture-in-game.jpg` — a real in-game frame from a headless full boot: the machiya lane, Michi, Luna and Kuro
-- `capture-villagers.jpg` — the `npcs` cat sheet: Luna (silver), Mochi (ginger), Kuro (black)
-- `capture-landmarks.jpg` — the `landmarks` town sheet: torii, shrine, tea house, craftsman residence
-- `capture-street.jpg` — the `street` town sheet: namako walls, toro lanterns, fences
-- `capture-hidden-places.jpg` — the `hidden_preview` sheet: Moon Pool and Lantern Glade by day and night
+- `hero-torii-shrine.jpg` — Michi sitting on the sunlit stone sandō before the vermilion torii gate, shrine, blooming sakura, stone lanterns and wildflower meadow (16.3h)
+- `hero-pagoda-lane.jpg` — Michi on the machiya cobblestone lane at golden hour looking toward Kiyomizu Bridge, glowing chōchin lanterns and the five-story pagoda (16.85h)
+- `hero-bridge-river.jpg` — Michi perched on the Kiyomizu Bridge railing between brass giboshi finials overlooking the river, sakura, bamboo and fluttering butterflies (16.4h)
+- `hero-summit-vista.jpg` — Michi in the wind-combed wildflowers of the secret Summit Clearing (天上), gazing past the overlook torii toward Kyoto, the pagoda and the bay (16.55h)
+- `hero-tea-house.jpg` — Michi inside the hidden Tea House beside the low table, grilled sea bream, bonsai tokonoma alcove and sunlit shoji (16.0h)
 
-The sheet captures render the real `Cat`, `Countryside` and `HiddenPlaces` classes without the in-game post-processing; regenerate them with the sheets in `tools/`.
+### Runtime media & earlier concept art
 
-Also not concept art:
+- `title-screen.jpg` — concept-art backdrop loaded at runtime by `index.html` beneath the live menu (do not delete or overwrite without updating `index.html`)
+- `cat-at-torii-gate-golden-hour.jpg`, `cat-rooftop-pagoda-sunset.jpg`, `lantern-lit-village-path-dusk.jpg`, `tea-ceremony-room.jpg` — earlier concept/inspiration artwork
+- `michi-neko-teaser-v3.mp4`, `michi-neko-teaser-8s-v3.mp4` — earlier teaser clips
 
-- `cobble-before-after.png` — a side-by-side of the cobblestone ground texture before and after the tiling rework, kept as a reference for what the current stones should look like
+### Earlier build & review-sheet captures (2026-10-23, superseded in README)
 
-Tip: press **P** in-game to open Photo Mode, orbit to a nice composition, and capture.
+- `capture-in-game.jpg`, `capture-villagers.jpg`, `capture-landmarks.jpg`, `capture-street.jpg`, `capture-hidden-places.jpg`, `capture-roof-road.jpg` — historical alpha and review-sheet capture names, removed in h1 and superseded by hero frames
+- `cobble-before-after.png` — side-by-side cobblestone tiling reference
 
-Any JPG/PNG under ~1 MB each works well (keeps the README fast to load).
+Tip: press **P** in-game to open Photo Mode, orbit to a nice composition, and capture a PNG.
 
 ## Hero captures (lane h1-hero, 2026-11-16)
 

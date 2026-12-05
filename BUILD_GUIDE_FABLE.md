@@ -14,44 +14,17 @@ status file, never here (§4.4). The Integrator ticks the master board.
 
 ---
 
-## 0. Status and how to resume (paused 2026-11-16, second pause)
+## 0. Status and how to resume
 
-The build is paused here (session usage limit). Start with this section, then the master board (§6). The swarm's records (ledger with
-every ruling R1–R89, lane and gate briefs, reports, review verdicts) are in [`docs/fable/swarm/`](docs/fable/swarm/README.md); the
-ready-to-paste restart prompt is [`docs/fable/swarm/RESUME.md`](docs/fable/swarm/RESUME.md).
+Start here, then the master board (§6). Rulings and evidence live in [the swarm records](docs/fable/swarm/README.md).
 
-**Branches.** `main` (what players get) = the G-R reviewed commit `ef6adad` (the Roof Road in the game, everything through G-R; classic
-default) plus, on top, the operator's own Skretch/ + Shinkansen/ work committed at the pause. `fable/integration` = `main`'s
-`ef6adad` plus everything after G-R listed below. It does NOT yet contain the operator commit on `main`: merge `origin/main` into it
-before the next fast-forward of `main`.
+**Branches:** The integration merge incorporates operator main at `1334f0c`. Classic remains the default; no default flip has been made.
 
-**Gates:** G-P0, G-F, G-V1, G-V2, G-V3, G-C, G-T, G-R done (G-R review GO, `main` fast-forwarded to `ef6adad`); G-S provisional
-(R59); G-A, G-H, G-FINAL open.
+**Gates:** G-P0, G-F, G-V1–V3, G-C, G-T and G-R are done; G-S is provisional (R59). G-A and G-H are provisionally accepted (R82); G-FINAL and `z-final` remain pending. The Integrator reviewed the area captures, h1 and the operator's newer hero frames; h2 passed re-review.
 
-**Done since G-R (on `fable/integration`):**
-- `a3-rooftops` merged (PR #55; far-tier distant city at classic look, hero bicycle, crate slats, pocket captures).
-- The pocket's reduce-motion follows the setting live (45c0b54); the finale camera frames Michi and Chidori both (9c7f490, operator may
-  overturn with one revert); the pocket is disposed on exit and rebuilt behind the noren (R88, 713967a: memory back to valley levels).
-- `h1-hero` merged (PR #56; `tools/hero_capture.mjs`, `docs/images/hero/shots.json`, 16 real hero frames in `docs/images/`).
+**Solo window (R86/R87):** at `9d25774` R66 passed: medium build 1.038–1.109×, high 1.098–1.116×, and boot overhead 305–411 ms. World-ready was 1.171–1.251× medium and 1.214–1.218× high; b1 previously measured high up to 1.367×. World-ready remains a separate final-review measurement. The isolated Roof Road timing rows passed; R91 retains limits except `roof-okuribi` at 8 ms for all tiers. At the canal spot modular used 180 draws vs classic 174; carry the watch to final review. See [solo report](docs/fable/swarm/reports/solo-window-2026-12-05.md).
 
-**In flight (paused):**
-- `b1-build-budget` (PR #57, branch `fable/b1-build-budget`, worktree `michi-wt/b1-build-budget`): closes R66. Round 0 reached build
-  1.20–1.23× on medium (pass) and 1.30–1.31× on high (fail). Fix round 1 (R89) committed both levers (3cc67e7 family textures on first
-  upload, 74a87a5 draw-only classic canopy with its tests) but not the proof re-run, the 12-boot re-measure or the report section —
-  its status file "Paused mid fix round 1" lists exactly what is left.
-- `h2-readme` (PR #58, branch `fable/h2-readme`): the README/INSTALL/QUICKSTART/AGENTS/catalog README rewrite is done and pushed;
-  its review was cut off by the usage limit (start a fresh reviewer). After `b1` merges, its world-build numbers (it says 1.26–1.42×)
-  need updating.
-
-**Next steps, in order:**
-1. Finish `b1` fix round 1 → review → merge (R67: cadJS check + catalog tests at the merge).
-2. Review `h2-readme` (G-H stand-in, R82) → fixes → merge, then refresh the world-build numbers in the docs to b1's result.
-3. The solo timing window (R86/R87, no other agent running a browser): R66 verdict on medium + high; the provisional `roof-distant-city`
-   far buildMs 6, `roof-machiya` hero 15, `roof-hayashi` 10/5/2.5; the watch list (`summit-pagoda` mid, `valley-ground` far,
-   `summit-bay` mid, `roof-hoko` mid, `roof-okuribi` mid); all-families contract ×3.
-4. Tick G-A (provisional, R82) and G-H (provisional, R82).
-5. `z-final` (Fable; `docs/fable/swarm/briefs/z-final.md`), on a fixed commit, after merging `origin/main`.
-6. On a z-final "merge to main: GO", fast-forward `main`. The default flip (X.1–X.4) needs the operator's explicit approval.
+**Next:** Review this reconciliation, then run [z-final](docs/fable/swarm/briefs/z-final.md) on a fixed commit. A merge to main requires its GO; the default flip requires explicit operator approval.
 
 **Open items to carry** (details in §6 "Open for z-final" and the G-R notes):
 - Deferred kit ids (classic): `r2` part c (bridge, corner house, roji, balconies, zushi, alley pockets/routes, street, ground); `r3`
@@ -69,7 +42,7 @@ before the next fast-forward of `main`.
 
 ## Contents
 
-0. [Status and how to resume](#0-status-and-how-to-resume-paused-2026-11-16-second-pause)
+0. [Status and how to resume](#0-status-and-how-to-resume)
 1. [Where we are (verified facts)](#1-where-we-are-verified-facts)
 2. [What "AAA" means here](#2-what-aaa-means-here)
 3. [Target architecture](#3-target-architecture)
@@ -741,12 +714,12 @@ Integrator-only. `[ ]` open, `[~]` claimed, `[x]` merged into
 | 7 | `a3-rooftops` | Roof Road area pass | G-R | [x] merged as 6f396e4 (PR #55); its timing rows wait for the solo window (R86/R87) |
 | 7 | `b1-build-budget` | Modular world-build budget (R66/R89) | G-V3 | [x] merged (PR #57) |
 | 8 | `h1-hero` | Hero capture tool and shots | G-A | [x] merged (PR #56) |
-| 8 | `h2-readme` | README and docs rewrite | h1 | [x] merged (PR #58); G-A and G-H await the solo window |
+| 8 | `h2-readme` | README and docs rewrite | h1 | [x] merged (PR #58); G-A and G-H provisionally accepted (R82) |
 | 9 | `z-final` | Fable review and test | G-H | [ ] |
 
 ### Board note (b1 build budget, 2026-12-05)
 
-- `b1-build-budget` merged (PR #57); R89 handoff already applied. Two solo three-boot batches at `f92b930` pass R66: medium build 1.024 / 1.057 × and boot +218 / +246 ms; high build 1.097 / 1.201 × and boot +333 / +510 ms. High world-ready 1.222 / 1.367 × remains a separate z-final item. The pre-existing roof-okuribi timing watch awaits the official solo window; G-A and G-H remain open. Evidence: `docs/fable/status/b1-build-budget.md` and `docs/fable/swarm/reports/b1-build-budget-report.md`.
+- `b1-build-budget` merged (PR #57); R89 handoff already applied. Two solo three-boot batches at `f92b930` pass R66: medium build 1.024 / 1.057 × and boot +218 / +246 ms; high build 1.097 / 1.201 × and boot +333 / +510 ms. High world-ready 1.222 / 1.367 × remains a separate z-final item. The subsequent solo window and R91 are recorded below; G-A and G-H are provisional. Evidence: `docs/fable/status/b1-build-budget.md` and `docs/fable/swarm/reports/b1-build-budget-report.md`.
 
 ### Board notes (G-V2 and G-C chores, 2026-11-14)
 

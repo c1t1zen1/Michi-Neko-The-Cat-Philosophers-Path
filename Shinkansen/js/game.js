@@ -1,9 +1,15 @@
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {AOPass,GradeOutputShader} from '../../src/postfx.js';
 import {loadCatModule,loadSkyModule} from '../../labs/shared/game.js';
 import {loadKit} from './assets.js';
 import {loadSceneryModules} from './scenery.js';
 import {World} from './world.js';
+import {travelAt} from './motion.js';
 import {Input} from './input.js';
 import {CatMotor} from './physics.js';
 import {TrainAudio} from './audio.js';
@@ -14,7 +20,7 @@ const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
 const low=Q.get('quality')==='low'||(Q.get('quality')!=='high'&&(matchMedia('(pointer:coarse)').matches||navigator.hardwareConcurrency<=4));
 const SAVE_KEY=Q.has('qa')||Q.has('shot')?'michi.shinkansen.review.v1':'michi.shinkansen.v1';
 let started=false,paused=false,arrived=false,finishing=false,journeyTime=0,lastSave=0,accumulator=0,heading=Math.PI,boardingTime=0;
-let motor=new CatMotor(),postcards=new Set(),world,cat,sky,renderer,camera,scene,input;
+let motor=new CatMotor(),postcards=new Set(),world,cat,sky,renderer,camera,scene,input,composer;
 let gentle=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let saved=null;
 try{const raw=JSON.parse(localStorage.getItem(SAVE_KEY));if(raw?.version===1&&Number.isFinite(raw.time)&&raw.time>=0&&raw.time<=DURATION&&raw.motor&&Number.isFinite(raw.motor.s))saved=raw;}catch{}
@@ -25,7 +31,7 @@ const actions={
     if(restore&&saved){motor.restore(saved.motor);journeyTime=saved.time;postcards=new Set((Array.isArray(saved.postcards)?saved.postcards:[]).filter(id=>POSTCARDS.some(p=>p.id===id)));}
     else{try{localStorage.removeItem(SAVE_KEY);}catch{}}
     lastSave=journeyTime-9;
-    started=true;paused=false;accumulator=0;world.travel=journeyTime*70;world.hoops.forEach(h=>h.previous=-999);world.overpass.position.z=0;
+    started=true;paused=false;accumulator=0;world.travel=travelAt(journeyTime);world.hoops.forEach(h=>h.previous=-999);world.overpass.position.z=0;
     ui.begin();input.clear();cameraSnap=true;ui.toast(restore?'The train kept your place. Welcome back.':'Space or E · a soft leap from the bridge onto the waiting train.',6);
   },
   pause(force){if(!started||finishing)return;paused=typeof force==='boolean'?force:!paused;input.clear();ui.pause(paused);save();},
@@ -37,7 +43,7 @@ const actions={
     if(!started||paused||finishing||motor.mode==='overpass'||motor.mode==='boarding')return;
     const c=routeAt(journeyTime).c;
     journeyTime=Math.min(DURATION,c.end+.02);motor.hoopCycle=null;
-    world.travel+=1500;ui.toast('Michi settles in. The country turns another page…',4);audio.chime();save();
+    world.travel=travelAt(journeyTime);ui.toast('Michi settles in. The country turns another page…',4);audio.chime();save();
   },
   stay(){finishing=false;$('arrival').hidden=true;ui.toast('No more destinations. Just the city lights.',6);$('scene').focus();}
 };
@@ -82,21 +88,20 @@ function updateCamera(dt,route){
   const inside=motor.mode==='interior',overpass=motor.mode==='overpass';
   const aspect=camera.aspect,portrait=aspect<.85;
   const x=started?motor.x:-.4,s=started?motor.s:11,y=started?motor.y:6.8;
-  const yaw=started?input.yaw:-.56,dist=inside?Math.min(input.distance,4.8):overpass?9.2:input.distance*(portrait?1.12:1);
-  const pitch=inside?clamp(input.pitch,.10,.32):input.pitch;
-  cameraTarget.set(x,y+(inside?.65:.5),-s);
+  const yaw=started?input.yaw:-.56,dist=inside?Math.min(input.distance,3.1):overpass?9.2:input.distance*(portrait?1.12:1);
+  const pitch=inside?clamp(input.pitch,.15,.40):input.pitch;
+  cameraTarget.set(x,y+(inside?.48:.5),-s);
   cameraDesired.set(x+Math.sin(yaw)*dist,y+Math.sin(pitch)*dist+(inside?.38:.8),-s+Math.cos(yaw)*dist);
-  if(inside){cameraDesired.x=clamp(cameraDesired.x,-1.36,1.36);cameraDesired.y=clamp(cameraDesired.y,FLOOR+.75,3.42);}
+  if(inside){cameraDesired.x=clamp(cameraDesired.x,-.44,.44);cameraDesired.y=clamp(cameraDesired.y,FLOOR+.80,3.12);}
   if(route.tunnel>.5&&!inside)cameraDesired.y=Math.min(cameraDesired.y,7.0);
   const k=cameraSnap?1:1-Math.exp(-dt*(inside?7:5));camera.position.lerp(cameraDesired,k);look.lerp(cameraTarget,k);camera.lookAt(look);cameraSnap=false;
-  const fov=inside?68:gentle?52:mix(52,57,route.speed/285);camera.fov=portrait?fov+8:fov;camera.updateProjectionMatrix();
+  const fov=inside?78:gentle?52:mix(52,57,route.speed/285);camera.fov=portrait?fov+8:fov;camera.updateProjectionMatrix();
   if(!gentle&&started&&!paused&&motor.mode==='roof'){
     camera.position.x+=Math.sin(journeyTime*19)*.009;camera.position.y+=Math.sin(journeyTime*23)*.011;
   }
 }
 function render(dt){
   const route=routeAt(journeyTime),inside=motor.mode==='interior';
-  world.update(paused||finishing?0:dt,journeyTime,route,motor,{gentle,postcards});
   if(!started)world.overpass.visible=true;
   if(cat){
     const moving=Math.hypot(motor.vx,motor.vs),desired=moving>.15?Math.atan2(motor.vx,-motor.vs):heading;
@@ -111,9 +116,9 @@ function render(dt){
   sky.sun.intensity*=1-route.tunnel*.88;sky.hemi.intensity*=1-route.tunnel*.72;
   scene.fog.near=route.tunnel>.5?22:120;scene.fog.far=route.tunnel>.5?160:1000;
   if(route.tunnel>.5)scene.fog.color.setHex(0x555750);
+  world.update(paused||finishing?0:dt,journeyTime,route,motor,{gentle,postcards});
   updateCamera(dt,route);
-  renderer.toneMappingExposure=inside?1.08:route.tunnel>.5?1.15:1.05;
-  renderer.render(scene,camera);
+  composer.render();
   if(started)ui.render(journeyTime,route,motor,postcards,interaction(motor,journeyTime,postcards,world.npcs),world);
   audio.update(dt,route,inside,paused||finishing);
 }
@@ -131,14 +136,25 @@ function frame(now){
   if(++frameCount>180&&dt>.039)slowFrames++;
   if(slowFrames>200&&renderer.getPixelRatio()>1){renderer.setPixelRatio(1);resize();slowFrames=0;}
 }
-function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();cameraSnap=true;}
+function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();cameraSnap=true;composer.setSize(innerWidth,innerHeight);}
 async function boot(){
   if(location.protocol==='file:')throw Error('Serve the repository root over HTTP: python3 -m http.server 8000. Then open http://localhost:8000/Shinkansen/');
-  renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:!low,powerPreference:low?'low-power':'high-performance'});
+  renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:false,powerPreference:low?'low-power':'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,low?1.25:1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=!low&&Q.get('shadows')!=='0';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  scene=new THREE.Scene();scene.background=new THREE.Color(0xc6d8ce);camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.08,1600);resize();
-  ui.loading('Unpacking the Blender-built train and scenery…');
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;
+  renderer.shadowMap.enabled=!low&&Q.get('shadows')!=='0';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene=new THREE.Scene();scene.background=new THREE.Color(0xc6d8ce);camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.08,1600);
+  // Multisampled HDR target with depth attachment for the post chain (AO, bloom, grade).
+  const rtSize=renderer.getDrawingBufferSize(new THREE.Vector2());
+  const renderTarget=new THREE.WebGLRenderTarget(rtSize.width,rtSize.height,{samples:low?0:4,type:THREE.HalfFloatType,depthTexture:new THREE.DepthTexture(rtSize.width,rtSize.height)});
+  composer=new EffectComposer(renderer,renderTarget);
+  composer.renderTarget2.depthTexture=new THREE.DepthTexture(rtSize.width,rtSize.height);
+  composer.addPass(new RenderPass(scene,camera));
+  composer.addPass(new AOPass(camera,rtSize.width,rtSize.height,{scale:0.5,samples:low?8:14}));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth/2,window.innerHeight/2),0.38,0.85,0.82));
+  composer.addPass(new ShaderPass(GradeOutputShader));
+  resize();
+  ui.loading('Opening the travelling rooms…');
   const [kit,catModule,skyModule,scenery]=await Promise.all([loadKit(),loadCatModule(),loadSkyModule(),loadSceneryModules()]);
   sky=new skyModule.Sky(scene);sky.dayTime=9.3;sky.cycleSpeed=0;sky.weatherPool=['clear'];
   // Keep the valley's painted sky rig, with a clear travel-day palette.
@@ -147,13 +163,13 @@ async function boot(){
     sunset:{...sky.palettes.sunset,top:new THREE.Color(0x6e8198),mid:new THREE.Color(0xc6aea6),horizon:new THREE.Color(0xe4c6a2),warm:new THREE.Color(0xa07c68),sun:new THREE.Color(0xffdfb1),fog:new THREE.Color(0xbfb5aa),cloud:new THREE.Color(0xf1d9c4)}
   }};
   for(const c of sky.clouds)c.userData.trainBaseZ=c.position.z;
-  if(sky.sun.shadow){sky.sun.shadow.mapSize.set(low?512:1024,low?512:1024);sky.sun.shadow.camera.left=-18;sky.sun.shadow.camera.right=18;sky.sun.shadow.camera.top=18;sky.sun.shadow.camera.bottom=-18;}
-  const pmrem=new THREE.PMREMGenerator(renderer),env=pmrem.fromScene(new RoomEnvironment(),.04);scene.environment=env.texture;pmrem.dispose();
+  if(sky.sun.shadow){sky.sun.shadow.mapSize.set(low?1024:2048,low?1024:2048);sky.sun.shadow.camera.left=-18;sky.sun.shadow.camera.right=18;sky.sun.shadow.camera.top=18;sky.sun.shadow.camera.bottom=-18;}
+  sky.attachRenderer(renderer);
   ui.loading('Painting the windows, tea fields, and faraway hills…');
   world=new World(scene,kit,{low,scenery,sky});
   ui.loading('Michi is finding his paws…');await new Promise(r=>setTimeout(r,30));
   cat=new catModule.Cat();scene.add(cat.group);
-  catModule.catRimUniforms.uRimStrength.value=.24;catModule.catRimUniforms.uRimColor.value.set(0xffe0ab);
+  catModule.catRimUniforms.uRimStrength.value=.34;catModule.catRimUniforms.uRimColor.value.set(0xffdfa8);
   for(const n of world.npcs){n.cat=new catModule.Cat(n.coat);n.cat.group.position.set(n.x,n.y,-n.s);n.cat.group.rotation.y=-Math.PI/2;n.cat.group.scale.setScalar(.94);scene.add(n.cat.group);}
   input=new Input($('scene'),actions);
   ui.ready(!!saved);addEventListener('resize',resize);addEventListener('pagehide',save);

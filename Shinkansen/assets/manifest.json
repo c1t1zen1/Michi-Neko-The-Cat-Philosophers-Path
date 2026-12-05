@@ -3,8 +3,8 @@
   "assets": [
     {
       "name": "coach_shell",
-      "meshes": 5,
-      "triangles": 4920
+      "meshes": 6,
+      "triangles": 8520
     },
     {
       "name": "coach_roof",
@@ -13,8 +13,8 @@
     },
     {
       "name": "nose",
-      "meshes": 4,
-      "triangles": 744
+      "meshes": 6,
+      "triangles": 1644
     },
     {
       "name": "seat_pair",
@@ -65,6 +65,11 @@
       "name": "tokyo_tower",
       "meshes": 2,
       "triangles": 2736
+    },
+    {
+      "name": "pantograph",
+      "meshes": 2,
+      "triangles": 468
     }
   ]
 }
