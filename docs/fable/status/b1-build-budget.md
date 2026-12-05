@@ -4,7 +4,7 @@
 - Claimed:            2026-11-16 02:53 PST
 - Branch:             fable/b1-build-budget
 - Base commit:        ef6adad (fable/integration, G-R chores done, tag 20261116a)
-- State:              ready for review (R66: medium holds, high does not yet: still OPEN for high, ranked in the handoff)
+- State:              ready for review (R89 proofs complete; R66 build and boot pass on medium and high)
 
 Closes ruling R66: on `?assets=modular`, medium and high, world build
 ≤ 1.25 × classic and boot total ≤ classic + 1,000 ms (budgets.md §2). Brief:
@@ -23,7 +23,7 @@ Closes ruling R66: on `?assets=modular`, medium and high, world build
 - [x] B.2 Levers (pixels unchanged): 1 (745fdb3), 2 (75dae12); 3, 4, 5 measured and not changed (reasons below); dd7ffcc helper for the handoff patches
 - [x] B.3 Proofs (goldens, game_shot maxDelta 0, contracts, G1, cadJS, catalog, boots)
 - [x] B.4 Re-measure: two runs at load < 3 (+ 12-boot gated A/B); budgets.md §2 not ticked (high), the b1 numbers added under the open item, the rest ranked in the handoff
-- [ ] L10 PR
+- [x] L10 PR [#57](https://github.com/c1t1zen1/Michi-Neko-The-Cat-Philosophers-Path/pull/57)
 
 ## R66: the measurement
 
@@ -255,3 +255,71 @@ the same optional `/cad-overrides.json` 404 as the only logged error.
 The high-tier world-ready ratio remains 1.279 ×, above the 1.25 ×
 world-ready target. R89 specifies the build and boot limits for the
 R66 checkbox and carries world ready forward to `z-final`.
+
+### Fix-round verification
+
+All checks used the lane's merged-head code at `1afb974` or the source-identical
+documentation update `52fa008`. Browser checks ran serially on Metal.
+
+- `node tools/footprint_golden.mjs` and `--systems` against classic were
+  `EQUAL`, byte-identical to their goldens. The classic and modular footprint
+  runs both reported `valley 49233 draws (probe ok)`; both systems runs
+  reported `vegetation 249867 draws (probe ok)`.
+- For `?assets=modular`, both newly emitted JSON digests were byte-identical
+  to ef6adad's modular digests. The standard CLI compares with the classic
+  golden, and its modular systems check reported the existing `knockables`
+  interior seam (0.08 vs 100.05) in all three routing modes. A fresh
+  ef6adad run produced the same three reasons and the same systems digest.
+  All three routing modes reported 25/25 canopies freed and 5/5 updates.
+- `node tools/cat_golden.mjs` → `cat golden: EQUAL`, 40/40.
+  `node tools/summit_golden.mjs` → `summit golden: EQUAL`, 32/32 swaps,
+  51,267 draws (probe ok), summit_test 83/83 identical.
+  `node tools/summit_kit_parity.mjs` → `EQUAL`.
+  `node tools/rooftop_golden.mjs` → `rooftop golden: EQUAL`.
+- `node tools/b1_build_budget_browser_test.mjs` → 3/3. All 25 valley tree
+  draw tapes and replayed classic canopies matched, as did the draw sequence
+  for all 480 seeded runs. Forcing the modular sakura builder to throw
+  produced 13 fallback canopies, each matching its classic counterpart.
+  In temporary copies, dropping a draw from the clump path failed the
+  seeded comparison. Dropping a draw from the leaf path failed both the
+  valley replay and seeded comparison. The deliberately broken leaf copy's
+  fallback browser was closed after those failures were recorded.
+- Frame 120 at 1280 × 720 compared with ef6adad via the image-diff engine
+  shared by `game_shot --diff`. The four fresh classic `game_shot.mjs`
+  captures (street noon, shrine dusk, river night, meadow rain) and the
+  eight existing fix-round modular captures (the same four plus summit
+  seat, summit arrival, corral sign and Moon Pool) all yielded
+  `maxDelta 0, pixelsOver8 0`. The modular PNGs from November 16 and
+  December 1 also matched byte for byte across all eight views.
+- `node tools/headless.mjs /index.html?assets=<set>` with the saved
+  tier, autostart and `--fail-on-error` passed on both sets at medium and
+  high. Four boots reported `errors: [], warnings: []` after filtering
+  the established optional `/cad-overrides.json` 404. Modular loaded
+  261 instances with zero problems at each tier.
+- Static and Node checks passed: `check_syntax` (192 modules), `verify`,
+  `kit_check` (535 checks), `labs_check`, `kit_test` and `b1_build_budget_test`
+  (46/46 combined), `cadJS npm run check` (15/15 and 16/16; 187 assets
+  from 28 families) and `catalog npm test` (50/50 with loopback access).
+- Touched families and direct canopy consumers passed
+  `node tools/kit_contract_test.mjs --family <name> --gpu metal`.
+  Ground 433, fences 300, hidden 1,232, sky 325, trees 536, greenery 264
+  and ranges 603 checks, with zero failures in each family.
+
+The all-family contract exercised 14,875 checks per run. Its only failures
+were `roof-okuribi` warm builds. G-R previously flagged mid and far. The
+quiet fix-round runs also observed a hero failure. The lane leaves the
+Roof Road code and limits as they were.
+
+| Run | Start → end load | Failed warm-build checks |
+|---|---:|---|
+| Lane 1 | 2.88 → 3.13 | `roof-okuribi` hero 8.8/6 ms, mid 5.7/4, far 5.8/4 |
+| Lane 2 | 2.96 → 2.89 | 0 |
+| Lane 3 | 2.89 → 2.83 | `roof-okuribi` hero 6.1/6, mid 5.6/4 |
+| Lane 4 | 1.88 → 2.04 | `roof-okuribi` hero 6.9/6, mid 6.8/4, far 6.8/4 |
+| `ef6adad` control | 2.04 → 2.26 | 0 |
+
+R54 excludes run 1 from the quiet timing set. `summit-pagoda` mid,
+`summit-bay` mid and `valley-ground` far passed on every run. The
+`roof-okuribi` timings and the modular interior seam are integration watch
+items. PR [#57](https://github.com/c1t1zen1/Michi-Neko-The-Cat-Philosophers-Path/pull/57)
+contains the lane.

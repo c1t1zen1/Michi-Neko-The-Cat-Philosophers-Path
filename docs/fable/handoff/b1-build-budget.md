@@ -1,10 +1,9 @@
 # b1-build-budget handoff (ruling R66: the modular world build)
 
-What the lane changed is in-lane (granted files: `src/kit/materials.js`,
-`src/kit/ground/layers.js`) and needs nothing applied. This file holds what
-the lane measured but did not change, because it is in hot files or in family
-files outside the grant, ranked by what it would buy. Numbers, commands and
-loads are in `docs/fable/status/b1-build-budget.md`.
+The lane applied the material and ground-layer deferrals, the three family
+texture deferrals and the draw-only classic canopy. The measurements and
+verification are in [the lane status](../status/b1-build-budget.md#fix-round-1-r89).
+The remaining options below are recorded for the Integrator.
 
 ## 1. Lever 5, the Roof Road families at boot: measured, not applied
 
@@ -313,5 +312,6 @@ index ed91e39..e441123 100644
    the classic bushes pay too), `yarn` 36, `mountains` 27, `maples` 25,
    `foothill-forest` 20, `path-shoulders` 16, `bamboo-fence` 16 ms …).
 
-With 1 and 2 the high overhead (~420 ms) would come to ~300–320 ms against the
-~350 ms the rule allows on a ~1,390 ms classic build (estimate, not measured).
+With items 1 and 2 applied, the 12-boot medians give a high-tier build of
+1.147 × classic and boot overhead of +363 ms. R66 passes on both tiers. The
+high-tier world-ready ratio of 1.279 × carries forward to `z-final`.
