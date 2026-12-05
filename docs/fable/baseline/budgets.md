@@ -64,6 +64,14 @@ Budgets for the **modular** set, per spot:
 | **medium** | ≤ classic high: street 12.30, shrine 10.00, river 11.00, meadow 11.00 | ≤ classic high: 774 / 452 / 589 / 728 | ≤ classic high: 8.12 / 7.06 / 6.93 / 7.53 M | The guide's rule. Target (not a gate): no more than half of the headroom below |
 | **high** | ≤ 1.2 × classic high: 14.8 / 12.0 / 13.2 / 13.2 | ≤ 1.2 × classic high: 929 / 542 / 707 / 874 | ≤ 1.3 × classic high: 10.56 / 9.18 / 9.01 / 9.79 M | High is opt-in for strong GPUs; 1.2 × keeps a high frame in the same class on this machine |
 
+**Lane `flip` (2026-12-05; z-final I3 not reproduced):** in one session with
+interleaved boots (3 per set and tier, load 1.8–2.9), every modular valley spot
+is inside its bar on both tiers. Medium: 7.67 / 6.15 / 6.70 / 7.30 ms; the
+review measured river at 25.06. High: 12.70 / 10.70 / 9.50 / 11.10 ms; the
+review measured shrine at 21.85. Draw calls and triangles are inside their bars
+too. The frame-time rows stay provisional. See
+[the lane status](../status/flip.md#measurements-head-f0f54d5-same-session-boots-interleaved).
+
 The headroom this leaves the kit, which sizes the per-asset budgets in §3:
 
 | Spot | medium: ms / calls / triangles (classic high − classic medium) | high: calls / triangles (0.2 × and 0.3 × classic high) |
@@ -142,6 +150,23 @@ whose merge ships classic. G-V3 is ticked with this item open.
   advance the stream (~98 ms profiled at high), three family textures painted in
   the build (cloud field, pool caustics, sign face: ~45–65 ms, exact patches
   ready), the summit's kit (~60 ms profiled at high).
+
+- **Lane `flip` (z-final I2, 2026-12-05): medium holds; high straddles 1.25 ×,
+  and an explicit decision accepts it for the flip.** `src/first_frame.js`
+  issues the first frame's programs and uploads its textures together. The
+  ground's layer arrays are painted in a module worker while the world builds.
+  Both sets got faster, classic as well. World ready, same session, interleaved
+  boots: **1.130 × / 1.240 ×** (medium / high, 3 boots, load 1.8–2.9) and
+  **1.184 × / 1.313 ×** (5 boots, load 2.0–2.9, the machine about 40 % slower
+  overall). World build is 1.063–1.200 × and boot total +183 to +609 ms, so R66
+  holds on both tiers. A third batch ran at load 5–11 and is discarded (R54).
+  **Decision (recorded under the operator's flip instruction; the operator may
+  overturn it): the default flip ships with the high tier's world ready at
+  1.24–1.31 × classic.** That is about +0.3–0.6 s behind the boot screen on
+  this machine. The 1.25 × world-ready target for high stays open. The next
+  lever is the kit textures still painted at first upload (stone, wood, bark,
+  lacquer, the cloud field, pool caustics, the sign face). See
+  [the lane status](../status/flip.md).
 
 ## 3. Per-asset budgets for the contract test (AAA-7)
 

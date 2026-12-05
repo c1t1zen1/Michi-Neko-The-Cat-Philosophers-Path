@@ -5,7 +5,7 @@
 This document holds the full technical reference, changelog, internal development labs, prototype boards, companion studios, project structure, and roadmap moved out of the main `README.md`.
 
 - **Engine:** Three.js r160 · WebGL 2.0 · Vanilla ES modules (no bundler, no npm install for the game)
-- **Cache tag:** `20261116a` · **Last updated:** 2026-11-29
+- **Cache tag:** `20261205a` · **Last updated:** 2026-12-05
 - **Status:** Early Alpha · Built with vibe coding and multiple SOTA AI models · **License:** MIT
 
 ---
@@ -16,6 +16,7 @@ Status key: ✅ shipped · 🟡 shipped, still being tuned · 🔲 not started.
 
 | Date | Update | Status |
 |------|--------|--------|
+| 2026-12-05 | **Modular asset kit is the default (`auto`)** — Medium and High build the valley from the modular kit, Low keeps the classic builders; Settings → Asset Set picks Auto / Classic / Modular for the next load. A missing kit family now falls back alone, and the first frame is warmed with the ground layers painted in a worker | 🟡 |
 | 2026-11-19 | **Kyoto Valley post-processing ported to Rooftops & Shinkansen** — shared composer stack (AO, atmospheric fog/shafts, bloom, filmic grade) with clean resize handling across both prototypes | ✅ |
 | 2026-11-16 | **Modular Asset Kit (`src/kit/`) & Roof Road game wiring** — 28 kit families spanning the Kyoto valley, modular characters (`src/characters/`), Summit Clearing (`src/summit/`), and Roof Road (`src/rooftops/`). The Roof Road is wired into the valley: walk the bridge's east railing north → south to ring the Seven Posts, part the bamboo on the Odoi bank, and step through the noren veil. Classic remains the default pending final review and operator approval; preview the kit anytime via `?assets=modular` or per-asset `?swap=id:modular` | 🟡 |
 | 2026-11-15 | **Skretch review board (`Skretch/`) & Eastbound Stage 03 (`Shinkansen/`)** — Skretch unfolds the Roof Road route into 54 orthographic elevation frames for mobile-first sketching and pinned notes; Shinkansen prototypes a 30-minute, 16-car eastbound bullet-train journey authored in Blender 5.2.2 LTS with Lab-swapped scenery | 🟡 |
@@ -310,7 +311,7 @@ Graphics quality is *Auto*, *Low*, *Medium* or *High* (Settings). What each tier
 | Light shafts | off | on (off on phones) | on |
 | Grass and particles | 50 % | 75 % | 100 % |
 | Lantern point lights | 2 | 4 | 4 |
-| Asset set | classic by default; developer flags can override | your setting | your setting |
+| Asset set | classic (Auto); developer flags can override | modular (Auto) or your setting | modular (Auto) or your setting |
 
 \* On a desktop with a discrete GPU; 2048 everywhere else.
 
@@ -319,7 +320,7 @@ Graphics quality is *Auto*, *Low*, *Medium* or *High* (Settings). What each tier
 
 ### The asset set
 
-- **`assetSet` setting** — `'classic'` (default), `'modular'` or `'auto'` (classic on Low, modular otherwise). No menu entry yet
+- **`assetSet` setting** — `'auto'` (default since 2026-12-05: classic on Low, modular otherwise), `'classic'` or `'modular'`, picked in Settings → Asset Set for the next load. A saved choice counts only once the player has picked one there, so saves from before the flip follow the default
 - **`?assets=`** — `classic`, `modular` or `auto` for one session, over the setting. A developer flag: it can force the kit even on Low
 - **`?swap=`** — Per asset, for A/B checks: `?swap=toro:modular,torii:classic`. It wins over everything else for the ids it names
 - **`kit-overrides.json`** — Published parameters and per-asset variants (written by the Asset Library and cadJS). Read only when the kit can be active. Today it pins `edge-forest` to classic
@@ -333,8 +334,8 @@ Graphics quality is *Auto*, *Low*, *Medium* or *High* (Settings). What each tier
 ### What has and has not been benchmarked
 
 - **Measured, on the dev machine only:** an Apple M5 Max, headless Chromium on Metal, 1200×750. Four fixed valley spots by day and two by night, on all three tiers and both sets: frame time, draw calls and triangles against [the budgets](fable/baseline/budgets.md) ([perf_gv3.md](fable/baseline/perf_gv3.md)). Every kit asset is checked against per-tier triangle, draw-call and build-time budgets by the contract test
-- **Not measured:** real phones and tablets, integrated and low-end GPUs, browsers other than Chromium, battery and heat. The budgets are not phone budgets; Low is protected by construction instead (above). The summit and Roof Road performance spots are part of the final review, which has not run yet
-- **Follow-up:** High world-ready measured 1.222–1.367 × classic in two solo batches; the separate 1.25 × world-ready target remains for final review
+- **Not measured:** real phones and tablets, integrated and low-end GPUs, browsers other than Chromium, battery and heat. The budgets are not phone budgets; Low is protected by construction instead (above). The summit and Roof Road performance spots were measured by the final review ([report](FABLE_REVIEW_2026-12-05.md))
+- **Follow-up:** High world-ready measured 1.24–1.31 × classic after the flip lane's first-frame work (medium 1.13–1.18 ×), against a 1.25 × target; the flip shipped with an explicit budget decision for High ([status](fable/status/flip.md))
 
 ---
 
