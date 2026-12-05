@@ -19,17 +19,24 @@ async function body(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw error('Send a JSON request body.'); }
 }
 
-/** The registered kit ids, read as text from src/kit/<family>/*.js (`defineAsset({ id: '…'`). Never evaluated. */
+/**
+ * The registered kit ids, read as text from every .js file under the kit's
+ * folders (`defineAsset({ id: '…'`): src/kit/<family>/** and src/kit/shared/**,
+ * where definitions two families share live (z-final I1). Never evaluated.
+ */
 export async function scanKitIds(repoRoot) {
   const ids = new Set(), kit = resolve(repoRoot, 'src/kit');
-  let entries = [];
-  try { entries = await readdir(kit, { withFileTypes: true }); } catch { return ids; }
-  for (const dir of entries.filter((e) => e.isDirectory())) {
-    for (const file of (await readdir(resolve(kit, dir.name))).filter((f) => f.endsWith('.js'))) {
-      const text = await readFile(resolve(kit, dir.name, file), 'utf8');
+  const scan = async (dir) => {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) { await scan(resolve(dir, entry.name)); continue; }
+      if (!entry.name.endsWith('.js')) continue;
+      const text = await readFile(resolve(dir, entry.name), 'utf8');
       for (const m of text.matchAll(/defineAsset\(\s*\{\s*id:\s*['"]([a-z0-9-]+)['"]/g)) ids.add(m[1]);
     }
-  }
+  };
+  let entries = [];
+  try { entries = await readdir(kit, { withFileTypes: true }); } catch { return ids; }
+  for (const dir of entries.filter((e) => e.isDirectory())) await scan(resolve(kit, dir.name));
   return ids;
 }
 const revisionOf = (text) => text == null ? 'none' : createHash('sha256').update(text).digest('hex').slice(0, 16);

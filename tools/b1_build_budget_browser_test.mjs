@@ -172,7 +172,7 @@ const bootCanopies = async (query, forceFail) => {
   } finally { await s.close(); }
 };
 {
-  const classic = await bootCanopies('', false);
+  const classic = await bootCanopies('?assets=classic', false);   // explicit: a bare URL boots the default, 'auto', since the flip
   const failing = await bootCanopies('?assets=modular', true);
   // the 'sakura' id is the hero sakura; a sakura past the rim is a 'rim-trees' instance and still builds as kit
   const names = Object.keys(classic.canopies).filter((n) => /^Sakura Tree/.test(n) && !classic.canopies[n].rim).sort();
