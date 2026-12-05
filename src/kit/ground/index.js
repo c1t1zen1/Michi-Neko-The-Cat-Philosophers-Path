@@ -13,7 +13,12 @@ import { defineAsset } from '../contract.js?v=20261116a';
 import { buildValleyGround } from './valley.js?v=20261116a';
 import { buildRoad, buildShoulders, ROAD_POINTS } from './road.js?v=20261116a';
 import { buildSlabs, sampleSlabs } from './slabs.js?v=20261116a';
+import { paintLayersAhead } from './layers.js?v=20261116a';
 import * as THREE from 'three';
+
+// The valley's painted layers start in a worker as this family loads (the kit
+// preload), so they are ready when the world build ends (z-final I2).
+paintLayersAhead();
 
 const emptyFootprint = () => ({ colliders: [], platforms: [], exclusions: [], waterRects: [], anchors: {}, lists: {} });
 

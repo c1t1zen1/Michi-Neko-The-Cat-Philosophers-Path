@@ -24,6 +24,7 @@ import { SaveManager } from './save.js?v=20261116a';
 import { ScentTrail } from './scent.js?v=20261116a';
 import { SettingsManager } from './settings.js?v=20261116a';
 import { isDiscreteGPU } from './settings.js?v=20261116a';
+import { warmFirstFrame } from './first_frame.js?v=20261116a';
 import { MenuSystem } from './menus.js?v=20261116a';
 import { WaypointSystem, Compass } from './waypoints.js?v=20261116a';
 import { MusicDirector } from './music.js?v=20261116a';
@@ -278,7 +279,16 @@ class Game {
     this.resolvedQuality = this.settings.resolveQuality();
     this.assets.setQuality(this.resolvedQuality);
     await this.assets.preload();
+    // z-final I2: the kit's work beside the build (the ground's layer worker)
+    // starts before the long synchronous build (a worker cannot start while
+    // this thread is busy) and lands before the first frame, so that frame
+    // draws what it always drew (both at once on classic); the warm-up then
+    // links the first frame's programs while its textures paint and upload.
+    if (this.assets.started) await this.assets.started();
     this.assembleWorld();
+    if (this.assets.settled) await this.assets.settled();
+    warmFirstFrame(this.renderer, this.scene, this.camera);
+    this.loop();
     this.started = true;
     return this;
   }
@@ -596,8 +606,7 @@ class Game {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.saveIfPlaying();
     });
-
-    this.loop();
+    // init() starts the loop once the kit's background work has landed.
   }
 
   supportsWebGL2() {

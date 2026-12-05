@@ -297,6 +297,23 @@ export class AssetRuntime {
     this.loaded = true;
   }
 
+  /**
+   * The kit's work running beside the world build (the ground's layer worker,
+   * z-final I2): started() resolves once it runs (Game.init() awaits it before
+   * the build, since a worker cannot start while the page's thread is busy),
+   * settled() once it has landed (awaited before the first frame). Each waits
+   * at most `capMs`. At once on classic, or with nothing pending. Never rejects.
+   */
+  started(capMs = 250) { return this._beside('started', capMs); }
+  settled(capMs = 4000) { return this._beside('settled', capMs); }
+  _beside(which, capMs) {
+    const km = this.kitMaterials;
+    if (!km || typeof km[which] !== 'function') return Promise.resolve();
+    let timer;
+    const cap = new Promise((resolve) => { timer = setTimeout(resolve, capMs); });
+    return Promise.race([Promise.resolve(km[which]()).catch(() => {}), cap]).then(() => clearTimeout(timer));
+  }
+
   async _loadOverrides() {
     try {
       let doc;
@@ -371,6 +388,8 @@ export class AssetRuntime {
       has: (id) => runtime.has(id),
       needsKit: () => runtime.needsKit(),
       preload: () => runtime.preload(),
+      started: () => runtime.started(),
+      settled: () => runtime.settled(),
       dispose: (instance) => (instance ? runtime.dispose(instance) : view.instances.slice().forEach((i) => i.dispose())),
       tierFor: (layout, def) => runtime.tierFor(layout, def),
       summary: () => runtime.summary()
@@ -550,6 +569,8 @@ export const CLASSIC_ASSETS = Object.freeze({
   has() { return false; },
   needsKit() { return false; },
   preload: async () => {},
+  started: async () => {},
+  settled: async () => {},
   dispose() {},
   tierFor() { return 'far'; },
   summary() { return { chosen: 'classic', set: 'classic', explicit: false, quality: 'medium', swaps: {}, loaded: false, families: {}, assets: [], instances: 0, problems: [] }; }
