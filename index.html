@@ -7,7 +7,6 @@
   <meta name="theme-color" content="#1a1210">
   <!-- The intro is useful immediately; the engine itself is requested only
        after the player enters. Preconnect makes that handoff snappy. -->
-  <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preload" as="image" href="docs/images/title-screen.jpg">
   <title>Michi-Neko · 道猫</title>
   <style>
@@ -650,7 +649,8 @@
       /* Hold the veils as stills — no flare, no dim, no drifting plate. */
       #summit-transition.fallback, #summit-transition.quick { animation: none; }
       .summit-plate { transform: none; }
-    }
+    }
+
     /* ============ Roof Road noren veil (屋根道) ============ */
     /* The way into the old city and back: an indigo noren with a 洛 mark drops
        across the screen (.show), then parts sideways (.out); .hidden at rest.
@@ -793,8 +793,8 @@
   <script type="importmap">
   {
     "imports": {
-      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
     }
   }
   </script>
@@ -889,7 +889,8 @@
       <div class="summit-plate-title">天上</div>
       <div class="summit-plate-sub">THE MOUNTAIN TOP</div>
     </div>
-  </div>
+  </div>
+
   <!-- Roof Road noren veil (屋根道): the way through the Odoi into the old
        city and back. src/rooftops/manager.js adds .show / .out / .hidden.
        A sibling of the summit veil, never inside it. -->
